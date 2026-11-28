@@ -19,7 +19,7 @@ from .model_settings import use_settings
 from .plans import plan_payload, plan_title
 from .stream_events import ensure_stream_active
 from .material_provenance import attach_material_provenance, personal_evidence_only
-from .long_term_memory import preference_context
+from .long_term_memory import preference_context, memory_control, control_result, apply_memory_updates, filter_forgotten
 from .task_expiry import expiry_reference
 
 
@@ -92,12 +92,15 @@ class AgentGenerationService:
             text_limit=30000 if body.route == 'evidence' else 3500,
             query=body.dialogue_message or body.text,
         )
-        settings = self.load_settings(owner)
+        control = memory_control(body.dialogue_message or body.text) if body.route in ('auto', 'recommend') else None
+        settings = self.load_settings(owner) if not control else {}
         context, schedule_tasks = self._context(body, owner)
         self.begin_request(owner, body.request_id)
-        result = self._invoke(body, settings, context, schedule_tasks, materials)
+        result = ({'route': 'recommend', 'result': {'items': [], 'dialogue_reply': control_result(owner, control), 'notice': ''}}
+                  if control else self._invoke(body, settings, context, schedule_tasks, materials))
         guard_model_output(result['result'])
-        run_id = self._save(body, owner, result, materials)
+        updates = result['result'].pop('memory_updates', []) if result['route'] == 'recommend' else []
+        run_id = self._save(body, owner, result, materials, updates, context.get('用户长期偏好', {}).get('version', 0), control)
         metrics = result['result'].get('metrics', {})
         log.info('agent_completed run=%s route=%s seconds=%s model_calls=%s context_characters=%s',
                  run_id, result['route'], metrics.get('total_seconds'), metrics.get('model_calls'), metrics.get('context_characters'))
@@ -114,7 +117,7 @@ class AgentGenerationService:
         if body.route in ('auto', 'recommend'):
             # A new goal sees the aggregate pressure, not unrelated archived task details.
             view['execution_reference']['expired_reference'] = expiry_reference([])
-        return redact_context(view), schedule_tasks
+        return redact_context(filter_forgotten(owner, view)), schedule_tasks
 
     def _invoke(self, body, settings, context, schedule_tasks, materials):
         try:
@@ -137,7 +140,7 @@ class AgentGenerationService:
             status = 422 if isinstance(error, ModelCapabilityError) else 502
             raise HTTPException(status, detail) from None
 
-    def _save(self, body, owner, result, materials):
+    def _save(self, body, owner, result, materials, updates=None, version=None, control=None):
         run_id = str(uuid.uuid4())
         data = {
             'route': result['route'], 'image': bool(body.image), 'input_source': body.text,
@@ -147,8 +150,10 @@ class AgentGenerationService:
             **result['result'], **initial_dialogue(body, result), 'status': 'pending',
         }
         with Session() as db:
-            begin_write(db, enabled=bool(body.request_id))
+            begin_write(db)
             self.finish_request(db, owner, body.request_id)
+            apply_memory_updates(db, owner, updates, body.dialogue_message or body.text, run_id,
+                                 expected_version=version, control=control)
             db.add(Record(id=run_id, owner=owner, kind='run', data=data))
             ensure_stream_active()
             db.commit()

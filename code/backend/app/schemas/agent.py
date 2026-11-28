@@ -2,6 +2,7 @@
 from datetime import date as Date
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, AwareDatetime, model_validator
+from .memory import MemoryUpdate
 
 DIMENSIONS = ['问题发现与研究设计','计算与系统思维','实验验证与数据素养','批判性与独立思考','信息素养与学术规范','表达协作与反思']
 Dimension = Literal['问题发现与研究设计','计算与系统思维','实验验证与数据素养','批判性与独立思考','信息素养与学术规范','表达协作与反思']
@@ -82,6 +83,7 @@ class EvidenceOutput(Contract):
     items:list[EvidenceCandidate]=Field(min_length=1,max_length=100)
     notice:str
 class RecommendationOutput(Contract):
+    memory_updates:list[MemoryUpdate]=Field(default_factory=list,max_length=4)
     items:list[ProposedTask]=Field(min_length=1,max_length=100)
     notice:str
 

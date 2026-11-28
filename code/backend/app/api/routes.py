@@ -21,7 +21,7 @@ from ..schemas.requests import DialogueEvidenceReview
 from ..services.stream_events import ensure_stream_active
 from .streaming import stream_response, cancel_stream, job_key, public_job
 from .model_settings import router as model_settings_router
-from ..services.long_term_memory import preference_context
+from ..services.long_term_memory import preference_context, memory_control, control_result, filter_forgotten, turn_memory_update, undo_turn_memory
 from ..services.planning_context import report_dimensions, coordination_fingerprint
 from ..services.memory import unpack,pack,record_bytes,cleanup_candidates
 from ..services.completion_stats import merge_completion_ids
@@ -388,6 +388,7 @@ def withdraw_dialogue(plan_id: str, body: DialogueWithdrawal, owner=Depends(uid)
             raise HTTPException(409, '对话已更新，或这轮调整已经处理')
         chat = data['dialogue']
         messages = chat['messages']
+        undo_turn_memory(db, owner, messages[-1])
         restored = messages[-2]['text']
         data = {**data, 'dialogue': {**chat, 'messages': messages[:-2], 'pending': None,
                 'memory': messages[-1].get('previous_memory', '')}}
@@ -414,17 +415,20 @@ def send_dialogue(plan_id: str, body: DialogueMessage, owner=Depends(uid)):
     tasks = latest_state['tasks']
     context = dialogue_context(baseline, tasks, plan_id, messages, message, latest_state.get('evidence', []),latest_state.get('expired_tasks',[]))
     context['用户长期偏好'] = preference_context(owner)
+    context = filter_forgotten(owner, context)
+    control = memory_control(message)
     skills = skills_for_request('recommend', body.skill_profile, plan_title(baseline))
     material_ids = body.material_ids or baseline.get('material_ids', [])
     materials = read_plan_attachments(owner, material_ids, body.attachment_images, query=message)
-    settings = runtime_settings(owner)
+    settings = runtime_settings(owner) if not control else {}
     begin_dialogue_request(owner,body.request_id)
     try:
         with use_settings(settings):
             state = {'context': redact_context(context), 'skills': skills}
             if materials or body.attachment_images:
                 state.update(materials=materials, attachment_images=body.attachment_images)
-            result = dialogue_workflow.invoke(state)['result']
+            result = ({'reply': control_result(owner, control), 'changes': []}
+                      if control else dialogue_workflow.invoke(state)['result'])
             result = attach_material_provenance(result, materials)
             if materials:
                 result['evidence_candidates'] = []
@@ -446,6 +450,7 @@ def send_dialogue(plan_id: str, body: DialogueMessage, owner=Depends(uid)):
         archived=snapshot.data.get('expired_tasks',[]) if snapshot else []
         refreshed_context = dialogue_context(data, current_tasks, plan_id, messages, message, snapshot.data.get('evidence', []) if snapshot else [],archived)
         refreshed_context['用户长期偏好'] = preference_context(owner)
+        refreshed_context = filter_forgotten(owner, refreshed_context)
         if refreshed_context != context:
             raise HTTPException(409, '相关日程或能力证据已有更新，请重新发送')
         if planning_basis != coordination_fingerprint(current_tasks, snapshot.data.get('evidence', []) if snapshot else [], archived):
@@ -455,12 +460,19 @@ def send_dialogue(plan_id: str, body: DialogueMessage, owner=Depends(uid)):
         pending = {'id': str(uuid.uuid4()), 'changes': result['changes'], 'preview': preview} if preview else None
         if pending:
             pending['coordination_fingerprint'] = coordination_fingerprint(current_tasks, snapshot.data.get('evidence', []) if snapshot else [], archived)
+        deleted_memory, memory_metadata = turn_memory_update(db, owner, result.pop('memory_updates', []),
+            message, plan_id, context['用户长期偏好']['version'], control)
+        if deleted_memory:
+            messages = record.data.get('dialogue', {}).get('messages', messages)
         memory = result.get('memory') if result.get('memory') is not None else chat.get('memory', '')
+        if deleted_memory:
+            memory = ''
         candidates=[{**item,'id':uuid.uuid4().hex,'status':'pending'} for item in result.get('evidence_candidates', [])
                     if item.get('quote') and item['quote'] in message]
         data = {**data, 'material_ids': [str(key) for key in material_ids], 'dialogue': {'messages': [*messages, {'role': 'user', 'text': message},
                 {'role': 'assistant', 'text': result['reply'], 'skills': [SKILL_LABELS[key] for key in skills],
                  'turn_id': uuid.uuid4().hex, 'evidence_candidates':candidates, 'previous_memory': chat.get('memory', ''),
+                 **memory_metadata,
                  'sources':result.get('sources', []), 'search_status':result.get('search_status', {}),
                  'material_citations':result.get('material_citations', []),
                  'material_retrieval':result.get('material_retrieval', [])}],

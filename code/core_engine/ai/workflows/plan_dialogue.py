@@ -14,6 +14,7 @@ from backend.app.integrations.model_stream import invoke_with_reply_stream
 from backend.app.schemas.agent import Contract, Dimension
 from backend.app.services.agent_errors import AgentOutputError, AgentOutputTooLongError
 from backend.app.services.material_provenance import MATERIAL_POLICY
+from backend.app.schemas.memory import MemoryUpdate
 from core_engine.ai.prompts.dialogue import dialogue_instructions
 from core_engine.ai.tools.research import RESEARCH_POLICY, ResearchSession
 
@@ -55,6 +56,7 @@ class DialogueEvidence(Contract):
 
 
 class DialogueOutput(Contract):
+    memory_updates: list[MemoryUpdate] = Field(default_factory=list, max_length=4)
     reply: str = Field(min_length=1, max_length=2500)
     changes: list[Change] = Field(max_length=100)
     memory: str | None = Field(default=None, max_length=1800)

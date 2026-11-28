@@ -2,6 +2,7 @@
 from core_engine.ai.skills import skill_instructions
 from .task_review import FEEDBACK_POLICY
 from backend.app.services.planning_context import COORDINATION_POLICY
+from backend.app.schemas.memory import MEMORY_POLICY
 
 def dialogue_instructions(skills):
     return (
@@ -37,5 +38,5 @@ def dialogue_instructions(skills):
         '学习偏好、时间预算、目标分数、计划采纳、单纯完成勾选、模型推测不作能力证据。'
         '没有合适科研能力维度时返回空数组，学习情况仍可留在memory。'
         '候选仅供核对，不声称已归档或已提升能力。\n'
-        + COORDINATION_POLICY + '\n' + FEEDBACK_POLICY + '\n' + skill_instructions(skills)
+        + COORDINATION_POLICY + '\n' + MEMORY_POLICY + '\n' + FEEDBACK_POLICY + '\n' + skill_instructions(skills)
     )
