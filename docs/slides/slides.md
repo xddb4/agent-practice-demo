@@ -1068,52 +1068,45 @@ layout: default
 
 # 5.3 Code Statistics
 
-代码规模与 AI 辅助开发说明
+代码规模与统计结果
 
-<div class="grid grid-cols-2 gap-6 mt-6">
+<div class="grid grid-cols-[2fr_3fr] gap-6 mt-5">
 
 <div class="rounded-xl bg-blue-50 p-5">
 <div class="text-xl font-bold mb-3">模块与代码规模</div>
-<div class="text-lg leading-relaxed">
 
-- 前端：页面、业务交互、组件与样式
-- 后端：接口、服务、数据访问与模型
-- 智能体：工作流、工具、提示词与 Skill
+<div class="text-base leading-relaxed">
+
+- 前端：页面、交互、组件与样式
+- 后端：接口、服务与数据访问
+- 智能体：工作流、工具与 Skill
 - 测试：单元测试与集成测试
 
 </div>
-<div class="mt-4 text-base text-gray-500">
-待补充：按语言统计的文件数、代码行数及工具截图。
+
+<div class="mt-5 text-lg font-bold">
+253 个文件 · 30,425 行代码
+</div>
+
+<div class="mt-3 text-sm text-gray-600">
+统计工具：cloc 2.06<br>
+代码行数不含空行与注释。
 </div>
 </div>
 
-<div class="rounded-xl bg-teal-50 p-5">
-<div class="text-xl font-bold mb-3">AI 辅助与团队工作</div>
-<div class="text-lg leading-relaxed">
-
-- AI 辅助生成或修改代码的范围
-- 团队自主编写、审查与调试的范围
-- AI 输出的验证与修改过程
-
-</div>
-<div class="mt-4 text-base text-gray-500">
-待五位成员核对后补充比例、估算依据与代表性案例。
-</div>
+<div class="flex items-center justify-center">
+<img
+  src="/images/code-statistics.png"
+  alt="GitHub Actions 中的 cloc 代码统计结果"
+  class="w-full h-80 object-contain"
+/>
 </div>
 
 </div>
 
-<div class="mt-5 rounded-xl bg-orange-50 p-4 text-base">
-统计范围：项目自有源码与测试；排除虚拟环境、第三方依赖、构建产物和自动生成文件。
+<div class="mt-4 rounded-xl bg-orange-50 p-3 text-sm">
+统计范围：code 与 tests 中指定扩展名的文件；排除依赖、虚拟环境、构建目录及压缩 JS/CSS。具体规则见截图命令。
 </div>
-
-<!--
-对应老师要求：3.7 代码统计与 AI Vibe coding / 团队编写比例。
-待补充实际统计截图、统计日期和口径。
-不能根据提交次数推断 AI 使用比例。
-AI 辅助比例如为团队估算，应明确说明估算方法，不作为精确测量结果。
--->
-
 ---
 layout: default
 ---
