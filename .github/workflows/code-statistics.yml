@@ -1,0 +1,37 @@
+name: Code Statistics
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths:
+      - ".github/workflows/code-statistics.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  statistics:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Install cloc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cloc
+
+      - name: Show checked version
+        run: |
+          git branch --show-current
+          git rev-parse --short HEAD
+          cloc --version
+
+      - name: Count source code and tests
+        run: >
+          cloc code tests
+          --include-ext=py,js,mjs,cjs,jsx,ts,tsx,css,scss,html
+          --exclude-dir=node_modules,.venv,venv,__pycache__,dist,build,coverage,vendor
+          --not-match-f='\.min\.(js|css)$'
