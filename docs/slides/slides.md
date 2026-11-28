@@ -654,7 +654,18 @@ layout: default
 排期：code/backend/app/services/scheduling_engine.py
 范围调整可行时采用新方案，否则保留首次试排结果并说明限制。
 -->
+<style scoped>
+svg text {
+  font-size: 14px !important;
+  font-family: "Microsoft YaHei", sans-serif !important;
+  letter-spacing: 0 !important;
+  word-spacing: 0 !important;
+}
 
+svg tspan {
+  font-size: inherit !important;
+}
+</style>
 
 ---
 layout: default
