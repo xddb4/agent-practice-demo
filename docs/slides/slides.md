@@ -168,15 +168,52 @@ layout: default
 
 </div>
 
-<div class="rounded-xl bg-teal-50 p-6">
+<div class="rounded-xl bg-teal-50 p-4">
+  <div class="text-xl font-bold mb-3">团队职责</div>
 
-### 团队职责
-戈东妮：
-郑佳贝：
-王子欣：
-赵思睿：
-郭赵仁欣：
+  <div style="display:grid;gap:7px;font-size:12px;line-height:1.4;">
 
+    <div>
+      <div style="font-size:14px;font-weight:700;">
+        郭赵仁欣｜产品负责人
+      </div>
+      <div>职责：愿景、需求优先级、里程碑与沟通</div>
+      <div>产出：需求文档、路线图</div>
+    </div>
+
+    <div>
+      <div style="font-size:14px;font-weight:700;">
+        王子欣｜AI 与数据负责人
+      </div>
+      <div>职责：对话策略、任务分类、能力评估</div>
+      <div>产出：模型方案、评测集、指标规则</div>
+    </div>
+
+    <div>
+      <div style="font-size:14px;font-weight:700;">
+        戈冬妮｜后端负责人
+      </div>
+      <div>职责：任务、日程、能力数据与接口</div>
+      <div>产出：服务端代码、数据模型、接口文档</div>
+    </div>
+
+    <div>
+      <div style="font-size:14px;font-weight:700;">
+        郑佳贝｜前端与体验负责人
+      </div>
+      <div>职责：交互、可视化与前端实现</div>
+      <div>产出：设计稿、前端代码、组件规范</div>
+    </div>
+
+    <div>
+      <div style="font-size:14px;font-weight:700;">
+        赵思睿｜测试与运营负责人
+      </div>
+      <div>职责：测试、用户招募、反馈与发布</div>
+      <div>产出：测试报告、用户指南、运营复盘</div>
+    </div>
+
+  </div>
 </div>
 
 </div>
@@ -1100,7 +1137,7 @@ pages 组织页面，features 实现业务交互，components 提供组件，api
 <div class="rounded-xl bg-purple-50 p-5">
 <div class="text-xl font-bold mb-3">构建与实现边界</div>
 <div class="text-lg leading-relaxed">
-Vite 构建前端资源；当前由 React 外层与工作台脚本共同运行，组件化迁移尚未全部完成。
+Vite 构建前端资源；当前由 React 外层与工作台脚本共同运行。
 </div>
 </div>
 
@@ -1116,97 +1153,226 @@ Vite 构建前端资源；当前由 React 外层与工作台脚本共同运行�
 layout: default
 ---
 
-# 5.1 Quality Assurance
+<div class="quality-page">
 
-质量控制：日志、异常处理与关键业务校验
+<header>
+<h1>5.1 Quality Check Evidence</h1>
+<p>代码质量检查：格式规范与静态分析</p>
+</header>
 
-<div class="grid grid-cols-2 gap-6 mt-6">
+<div class="quality-images">
 
-<div class="rounded-xl bg-blue-50 p-5">
-<div class="text-xl font-bold mb-3">分级日志</div>
-<div class="text-lg leading-relaxed">
-警告与错误分别记录；单文件达到 5 MB 后轮转，保留 3 份备份，便于定位运行问题。
-</div>
-</div>
+<section class="quality-figure">
+<h2>Prettier 格式检查</h2>
+<img
+  src="/images/屏幕截图 2026-11-21 151223.png"
+  alt="GitHub Actions 中的 Prettier 格式检查记录"
+/>
+</section>
 
-<div class="rounded-xl bg-teal-50 p-5">
-<div class="text-xl font-bold mb-3">异常分类</div>
-<div class="text-lg leading-relaxed">
-区分鉴权、限流、超时、连接失败、输出截断与字段校验错误，提供错误编号和处理提示。
-</div>
-</div>
-
-<div class="rounded-xl bg-orange-50 p-5">
-<div class="text-xl font-bold mb-3">关键业务校验</div>
-<div class="text-lg leading-relaxed">
-检查任务时间、证据状态及数据归属；应用方案调整前，再核对相关任务是否已变化。
-</div>
-</div>
-
-<div class="rounded-xl bg-purple-50 p-5">
-<div class="text-xl font-bold mb-3">回归验证</div>
-<div class="text-lg leading-relaxed">
-保留 Python 与前端自动化测试；跨系统问题修复增加回归用例，检查真实内容变化仍可被发现。
-</div>
-</div>
+<section class="quality-figure">
+<h2>SonarQube 静态检查</h2>
+<img
+  src="/images/quality-check.png"
+  alt="VS Code 中的 SonarQube 代码问题提示"
+/>
+</section>
 
 </div>
 
-<!--
-对应老师要求：3.6.1 质量控制和保证方法。
-来源：README.md、docs/software/AGENT_ERRORS.md、
-docs/software/FRONTEND_CI_FIX.md、code/backend/app/api/routes.py。
-本页说明已记录的机制，不代表本次重新执行了全部检查。
-质量工具结果及日志截图在后续补充。
--->
+<div class="quality-tools">
+<h3>检查工具</h3>
+<p>
+<strong>Prettier：</strong>通过 GitHub Actions 检查代码格式。
+<strong>SonarQube：</strong>通过 VS Code 插件检查代码，提示重复字符串等规范与可维护性问题。
+</p>
+</div>
 
+</div>
+
+<style scoped>
+.quality-page {
+  position: absolute;
+  inset: 26px 32px;
+  display: grid;
+  grid-template-rows: 60px minmax(0, 1fr) 84px;
+  gap: 10px;
+}
+
+.quality-page header h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.quality-page header p {
+  margin: 5px 0 0;
+  font-size: 16px;
+  color: #888;
+}
+
+.quality-images {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  min-height: 0;
+}
+
+.quality-figure {
+  display: grid;
+  grid-template-rows: 22px minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.quality-figure h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  color: #555;
+}
+
+.quality-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.quality-tools {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #eff6ff;
+}
+
+.quality-tools h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.quality-tools p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+</style>
 ---
 layout: default
 ---
 
-# 5.1 Quality Check Evidence
+<div class="quality-page">
 
-前端自动检查：格式问题定位与处理状态
+<header>
+<h1>5.1 Quality Check Evidence</h1>
+<p>代码质量检查：格式规范与静态分析</p>
+</header>
 
-<div class="mt-3 flex justify-center">
+<div class="quality-images">
+
+<section class="quality-figure">
+<h2>Prettier 格式检查</h2>
 <img
   src="/images/屏幕截图 2026-11-21 151223.png"
-  class="w-full h-60 object-contain"
+  alt="GitHub Actions 中的 Prettier 格式检查记录"
 />
+</section>
+
+<section class="quality-figure">
+<h2>SonarQube 静态检查</h2>
+<img
+  src="/images/quality-check.png"
+  alt="VS Code 中的 SonarQube 代码问题提示"
+/>
+</section>
+
 </div>
 
-<div class="grid grid-cols-3 gap-4 mt-4">
-
-<div class="rounded-xl bg-blue-50 p-4">
-<div class="text-xl font-bold mb-2">检查工具</div>
-<div class="text-base leading-relaxed">
-GitHub Actions 执行 Prettier 格式检查。
-</div>
-</div>
-
-<div class="rounded-xl bg-orange-50 p-4">
-<div class="text-xl font-bold mb-2">实际结果</div>
-<div class="text-base leading-relaxed">
-task-description.js 格式未通过；测试与构建被跳过。
-</div>
-</div>
-
-<div class="rounded-xl bg-teal-50 p-4">
-<div class="text-xl font-bold mb-2">处理状态</div>
-<div class="text-base leading-relaxed">
-问题已定位，待修复后重新验证。
-</div>
+<div class="quality-tools">
+<h3>检查工具</h3>
+<p>
+<strong>Prettier：</strong>通过 GitHub Actions 检查代码格式。
+<strong>SonarQube：</strong>通过 VS Code 插件检查代码，提示重复字符串等规范与可维护性问题。
+</p>
 </div>
 
 </div>
 
-<!--
-对应老师要求：3.6.2 质量工具使用与结果截图。
-截图来源：Frontend 工作流第5次运行，提交61b79c9。
-失败步骤为格式检查，后续测试与构建未执行。
-本页不替代 Python PEP8、Pylint 或复杂度检查。
--->
+<style scoped>
+.quality-page {
+  position: absolute;
+  inset: 26px 32px;
+  display: grid;
+  grid-template-rows: 60px minmax(0, 1fr) 84px;
+  gap: 10px;
+}
 
+.quality-page header h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.quality-page header p {
+  margin: 5px 0 0;
+  font-size: 16px;
+  color: #888;
+}
+
+.quality-images {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  min-height: 0;
+}
+
+.quality-figure {
+  display: grid;
+  grid-template-rows: 22px minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.quality-figure h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  color: #555;
+}
+
+.quality-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.quality-tools {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #eff6ff;
+}
+
+.quality-tools h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.quality-tools p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+</style>
 
 
 ---
