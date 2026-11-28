@@ -109,23 +109,6 @@ layout: default
 layout: default
 ---
 
-# Product Design
-
-01 · 产品设计
-
-<div class="mt-10 rounded-xl bg-blue-50 p-8">
-<div class="text-2xl font-bold mb-6">本部分目录</div>
-<div class="text-xl leading-loose">
-1.1 使命、目标用户与差异化<br>
-1.2 产品定义与用户故事<br>
-1.3 设计原则与用户体验
-</div>
-</div>
-
----
-layout: default
----
-
 # 1.1 Mission, Slogan & Target Users
 
 产品使命、口号与目标用户
@@ -188,9 +171,12 @@ layout: default
 
 <div class="rounded-xl bg-teal-50 p-6">
 
-### 团队优势
-
-待补充五位成员的专业背景、职责与协作优势。
+### 团队职责
+戈东妮：
+郑佳贝：
+王子欣：
+赵思睿：
+郭赵仁欣：
 
 </div>
 
@@ -387,22 +373,6 @@ layout: default
 讲解建议：约20秒，重点说明候选方案确认和来源提示。
 后续结合实际界面截图展示这些设计。
 -->
----
-layout: default
----
-
-# Engineering & Collaboration
-
-02 · 工程实现与协作
-
-<div class="mt-10 rounded-xl bg-teal-50 p-8">
-<div class="text-2xl font-bold mb-6">本部分目录</div>
-<div class="text-xl leading-loose">
-2.1 技术选型与版本<br>
-2.2 仓库协作与团队贡献<br>
-2.3 工程问题与系统架构
-</div>
-</div>
 
 ---
 layout: default
