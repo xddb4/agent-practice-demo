@@ -575,113 +575,230 @@ layout: default
   font-size: 12px;
 }
 </style>
-
 ---
 layout: default
 ---
 
-# 3.1 Agent Task Orchestration
+<div class="task-page">
 
-任务编排：生成候选、检查可行性、等待确认
+<header>
+<h1>3.1 Agent Task Orchestration</h1>
+<p>智能体任务编排：总体路由与推荐处理流程</p>
+</header>
 
-<div class="flex justify-center">
+<div class="diagram-grid">
 
-```mermaid {scale: 0.85}
-flowchart LR
-    A["目标与上下文"] --> B["预算与任务占用"]
-    B --> C["模型生成候选"]
-    C --> D["结构化校验"]
-    D --> E["质量审查与试排"]
+<section class="diagram-panel">
+<h2>任务路由</h2>
+
+<div class="diagram">
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 24, "padding": 8}, "themeVariables": {"fontSize": "16px"}}}%%
+flowchart TB
+    A["用户输入"] --> B{"任务路由"}
+    B --> C["日程任务解析"]
+    B --> D["候选证据提取"]
+    B --> E["方案推荐生成"]
+    C --> F["候选结果与核对"]
+    D --> F
+    E --> F
+
+    classDef normal fill:#f0eaff,stroke:#a78bfa,color:#333;
+    class A,B,C,D,E,F normal;
 ```
 
 </div>
+</section>
 
-<div class="grid grid-cols-2 gap-6 mt-6">
+<section class="diagram-panel">
+<h2>推荐分支详细流程</h2>
 
-<div class="rounded-xl bg-blue-50 p-5">
-<div class="text-xl font-bold mb-3">工作流组织</div>
-<div class="text-lg leading-relaxed">
-LangGraph 分流日程、证据与推荐请求。推荐流程检查任务粒度、材料、依赖和时间预算。
+<div class="diagram">
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 8, "rankSpacing": 8, "padding": 4}, "themeVariables": {"fontSize": "14px"}}}%%
+flowchart TB
+    A("读取本轮目标与用户上下文")
+    B("计算时间预算与已有任务占用")
+    C("模型生成候选，按需调用 profile、联网搜索")
+    D("结构化校验，失败时最多修复一次")
+    E("检查任务粒度、材料与依赖")
+    F("按预算、空档及依赖顺序试排")
+    G("存在未排下任务且仍有可用预算？")
+    H("尝试调整一次任务范围，重新试排")
+    I("返回候选与排期说明")
+
+    A --> B --> C --> D --> E --> F --> G
+    G -->|是| H
+    G -->|否| I
+    H --> I
+
+    classDef normal fill:#e8f3ff,stroke:#cbd5e1,color:#245493;
+    classDef condition fill:#f5f9ff,stroke:#b8cde5,stroke-dasharray:4 3,color:#245493;
+    class A,B,C,D,E,F,H,I normal;
+    class G condition;
+```
+
 </div>
-</div>
-
-<div class="rounded-xl bg-teal-50 p-5">
-<div class="text-xl font-bold mb-3">一次范围修订</div>
-<div class="text-lg leading-relaxed">
-存在未排下任务且仍有预算时，尝试调整一次任务范围并重新试排；未解决项保留说明，不伪造可完成日期。
-</div>
-</div>
+</section>
 
 </div>
 
-<div class="mt-4 text-base text-gray-600">
-模型提出候选，确定性代码负责排程；正式任务写入仍需用户确认。
+<div class="text-grid">
+
+<div class="info-card blue">
+<h3>编排方式</h3>
+<p>LangGraph 状态图组织流程；支持指定类型，自动模式按关键词分流。</p>
 </div>
 
-<!--
-核心代码：
-code/core_engine/ai/workflows/pilot.py
-code/core_engine/ai/workflows/candidate_generation.py
-code/core_engine/ai/workflows/generation_output.py
-code/core_engine/ai/workflows/generation_planning.py
-code/core_engine/ai/workflows/task_review.py
-code/backend/app/services/scheduling_engine.py
+<div class="info-card teal">
+<h3>职责边界</h3>
+<p>模型生成候选；业务逻辑执行排程检查，并在用户确认后应用与保存。</p>
+</div>
 
-图示为推荐流程摘要。
-结构化输出阶段校验失败最多修复一次。
-范围修订仅在新方案可行时替换原结果，否则保留首次试排结果。
--->
+</div>
 
+</div>
+
+<style scoped>
+.task-page {
+  position: absolute;
+  inset: 24px 32px;
+  display: grid;
+  grid-template-rows: 62px minmax(0, 1fr) 86px;
+  gap: 10px;
+}
+
+.task-page header h1 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.task-page header p {
+  margin: 6px 0 0;
+  font-size: 16px;
+  color: #888;
+}
+
+.diagram-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 22px;
+  min-height: 0;
+}
+
+.diagram-panel {
+  display: grid;
+  grid-template-rows: 24px minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.diagram-panel h2 {
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: #555;
+}
+
+.diagram {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.diagram :deep(.mermaid) {
+  width: 100%;
+  height: 100%;
+}
+
+.diagram :deep(svg) {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+}
+
+.text-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.info-card {
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+
+.info-card h3 {
+  margin: 0 0 5px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.info-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.blue {
+  background: #eff6ff;
+}
+
+.teal {
+  background: #f0fdfa;
+}
+</style>
 ---
 layout: default
 ---
 
 # 3.1 Tool Calling Design
 
-工具调用：模型按需调用，程序执行并回传
+工具调用：获取用户信息与外部资料
 
-<div class="grid grid-cols-2 gap-6 mt-6">
+<div class="flex justify-center">
+
+```mermaid {scale: 1}
+flowchart LR
+    MODEL["模型提出工具调用"] --> EXEC["程序执行已注册工具"]
+    EXEC --> PROFILE["用户画像读取"]
+    EXEC --> SEARCH["研究检索"]
+    PROFILE --> RETURN["工具结果回传"]
+    SEARCH --> RETURN
+    RETURN --> MODEL
+```
+
+</div>
+
+<div class="grid grid-cols-2 gap-6 mt-4">
 
 <div class="rounded-xl bg-blue-50 p-5">
-<div class="text-xl font-bold mb-3">画像工具 profile</div>
+<div class="text-2xl font-bold mb-2">工具分工</div>
 <div class="text-lg leading-relaxed">
-读取本轮已组装的用户上下文，为生成提供任务、日程与已确认信息。
+画像工具提供当前用户上下文；检索工具获取外部资料，保留来源与检索状态。
 </div>
 </div>
 
 <div class="rounded-xl bg-teal-50 p-5">
-<div class="text-xl font-bold mb-3">搜索工具 search</div>
+<div class="text-2xl font-bold mb-2">调用边界</div>
 <div class="text-lg leading-relaxed">
-按信息缺口提交公开关键词、核验目的和结果数量，返回来源、摘要与检索状态。
-</div>
-</div>
-
-<div class="rounded-xl bg-orange-50 p-5">
-<div class="text-xl font-bold mb-3">有界调用</div>
-<div class="text-base leading-relaxed">
-首次推荐工具循环最多 5 轮；后续方案对话最多 4 轮。搜索另设最多 3 次请求、10 条去重来源及 30 秒等待预算。
-</div>
-</div>
-
-<div class="rounded-xl bg-purple-50 p-5">
-<div class="text-xl font-bold mb-3">后端资料处理</div>
-<div class="text-lg leading-relaxed">
-附件提取与片段检索由后端执行，再加入模型上下文，不作为任意文件访问工具开放。
+推荐入口的工具循环最多 5 轮；达到上限后要求模型根据已有结果生成候选，并说明未核实信息。
 </div>
 </div>
 
 </div>
 
 <!--
-核心代码：
+主要代码：
 code/core_engine/ai/tools/profile.py
 code/core_engine/ai/tools/research.py
 code/core_engine/ai/workflows/generation_output.py
-code/core_engine/ai/workflows/plan_dialogue.py
-code/backend/app/services/attachments.py
 
-搜索30秒预算仅针对搜索请求，不代表整个回复耗时。
-图片路径不假设视觉API支持同时调用工具。
+5 轮指推荐入口的模型工具交互轮次，不是最多调用 5 次单独工具。
 -->
 
 ---
@@ -702,9 +819,9 @@ layout: default
 </div>
 
 <div class="rounded-xl bg-teal-50 p-5">
-<div class="text-xl font-bold mb-3">方案内滚动摘要</div>
+<div class="text-xl font-bold mb-3">方案内记忆</div>
 <div class="text-lg leading-relaxed">
-利用原有模型回复更新目标、约束、进展与未解决问题摘要，不增加专门的摘要调用。
+动态选择关键历史，并由模型按需更新滚动摘要，延续目标、约束与进度。
 </div>
 </div>
 
@@ -822,7 +939,7 @@ layout: default
 </div>
 
 <div class="mt-4 rounded-xl bg-orange-50 p-4 text-base">
-当前是关键词 RAG 基线；仅检索本次选择或同对话绑定的附件，尚无向量索引或知识图谱推理。
+基于RAG检索本次选择或同对话绑定的附件
 </div>
 
 <!--
