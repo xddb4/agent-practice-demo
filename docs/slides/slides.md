@@ -1342,7 +1342,7 @@ layout: default
 </div>
 
 <div class="mt-6 rounded-xl bg-blue-50 p-5 text-xl">
-演示入口：http://localhost:8000
+演示入口：http://139.224.33.252:8000
 </div>
 
 <!--
