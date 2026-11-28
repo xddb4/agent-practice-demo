@@ -410,32 +410,6 @@ React 与 Vite 为本地 package-lock.json 锁定版本。
 layout: default
 ---
 
-# 2.2 Repository & Collaboration
-
-代码仓库与协作流程
-
-<div class="mt-8 rounded-xl bg-blue-50 p-6">
-
-### 项目仓库
-
-https://github.com/xddb4/agent-practice-demo
-
-项目内容以 develop 分支为核对依据。
-
-</div>
-
-<div class="mt-6 rounded-xl bg-teal-50 p-6">
-
-### 协作流程约定
-
-从 develop 创建开发分支 → 功能开发与验证 → 提交 Pull Request → 合回 develop → 发布前核对 main
-
-</div>
-
-<!--
-对应老师要求：3.3 代码仓库链接与团队协作。
-流程依据 README 约定，后续补充实际 PR 或提交历史截图。
--->
 
 ---
 layout: default
@@ -445,17 +419,19 @@ layout: default
 
 五人贡献记录与提交统计
 
-<div class="mt-8 h-64 rounded-xl border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-500">
-
-待插入：五位成员的提交次数统计图或 GitHub 贡献截图
-
+<div class="mt-3 flex justify-center">
+<img
+  src="/images/team%20contributions.png"
+  alt="GitHub 五位成员提交统计"
+  class="w-full h-80 object-contain"
+/>
 </div>
 
-<div class="mt-6 text-lg">
-
-成员姓名、GitHub 账号与主要职责：最后统一补充。
-
+<div class="mt-3 text-sm text-gray-600">
+来源：GitHub Contributors。提交次数用于展示协作记录，不直接等同于工作量或贡献质量。
 </div>
+
+[https://github.com/xddb4/agent-practice-demo](https://github.com/xddb4/agent-practice-demo)
 
 <!--
 对应老师要求：3.3 每个人提交次数截图。
@@ -550,22 +526,6 @@ SQLAlchemy 访问 PostgreSQL；候选内容经校验和用户确认后应用。
 连线表示模块关联，不表示调用时序。
 图中为逻辑分层，不代表每层独立部署。
 -->
----
-layout: default
----
-
-# Agent Technical Design
-
-03 · 智能体技术设计
-
-<div class="mt-10 rounded-xl bg-purple-50 p-8">
-<div class="text-2xl font-bold mb-6">本部分目录</div>
-<div class="text-xl leading-loose">
-3.1 任务编排与工具调用<br>
-3.2 记忆、护栏与知识协作<br>
-3.3 模型配置与联调验证
-</div>
-</div>
 
 
 ---
@@ -859,65 +819,6 @@ layout: default
 视觉模型字段为空，界面提示沿用文本模型；实际支持情况待验证。
 -->
 
----
-layout: default
----
-
-# 3.3 Model Validation Results
-
-DeepSeek 联调记录：已验证内容与适用边界
-
-<div class="mt-6 text-base">
-
-| 测试场景 | 仓库记录的结果 | 验证范围 |
-| --- | --- | --- |
-| 文字日程 | 生成 1 条候选，通过时间与字段校验 | 基础任务解析 |
-| 能力证据 | 生成 1 条候选，通过维度、来源与依据校验 | 不据此直接推断能力水平 |
-| 方案推荐 | 生成 7 项候选，实际调用画像与搜索工具 | 总时长符合样例时间预算 |
-| 视觉课表 | 提取星期、时间、地点与教学周 | 程序生成的英文合成图片 |
-
-</div>
-
-<div class="grid grid-cols-2 gap-6 mt-6">
-
-<div class="rounded-xl bg-blue-50 p-4">
-<div class="text-xl font-bold mb-2">结果依据</div>
-<div class="text-base leading-relaxed">
-仓库记录日期为 2026-10-29，模型为 deepseek-flash；属于历史联调结果。
-</div>
-</div>
-
-<div class="rounded-xl bg-orange-50 p-4">
-<div class="text-xl font-bold mb-2">尚未覆盖</div>
-<div class="text-base leading-relaxed">
-复杂中文课表、模糊截图、大规模并发，以及相同条件下的多模型对比。
-</div>
-</div>
-
-</div>
-
-<!--
-来源：docs/software/MODEL_VALIDATION.md。
-本页转述仓库历史记录，不代表本次重新运行测试。
-该文档另有后续搜索成功更新，不能将首次未配置搜索当作当前状态。
-老师要求的多模型实际效果比较尚未完成，本页不能替代对比实验。
--->
----
-layout: default
----
-
-# Data & Interaction Design
-
-04 · 数据与交互设计
-
-<div class="mt-10 rounded-xl bg-orange-50 p-8">
-<div class="text-2xl font-bold mb-6">本部分目录</div>
-<div class="text-xl leading-loose">
-4.1 数据库结构<br>
-4.2 核心业务接口<br>
-4.3 前端设计
-</div>
-</div>
 
 ---
 layout: default
@@ -1063,22 +964,6 @@ Vite 构建前端资源；当前由 React 外层与工作台脚本共同运行�
 依据：README.md、code/frontend/package.json 及 src 目录结构。
 后续在功能演示中展示实际界面。
 -->
----
-layout: default
----
-
-# Quality & Code Statistics
-
-05 · 质量与代码统计
-
-<div class="mt-10 rounded-xl bg-blue-50 p-8">
-<div class="text-2xl font-bold mb-6">本部分目录</div>
-<div class="text-xl leading-loose">
-5.1 质量控制与检查证据<br>
-5.2 Python 代码质量<br>
-5.3 代码规模与 AI 辅助说明
-</div>
-</div>
 
 ---
 layout: default
@@ -1175,53 +1060,6 @@ task-description.js 格式未通过；测试与构建被跳过。
 本页不替代 Python PEP8、Pylint 或复杂度检查。
 -->
 
----
-layout: default
----
-
-# 5.2 Python Code Quality
-
-Python 代码规范、语义分析与复杂度检查
-
-<div class="grid grid-cols-3 gap-5 mt-8">
-
-<div class="rounded-xl bg-blue-50 p-5">
-<div class="text-xl font-bold mb-3">PEP8 规范</div>
-<div class="text-lg leading-relaxed">
-检查缩进、空格、行长与命名等规范。
-</div>
-<div class="mt-5 text-base text-gray-500">
-待补充：检查工具与结果截图。
-</div>
-</div>
-
-<div class="rounded-xl bg-teal-50 p-5">
-<div class="text-xl font-bold mb-3">Pylint 分析</div>
-<div class="text-lg leading-relaxed">
-检查未定义变量、导入问题及其他潜在错误。
-</div>
-<div class="mt-5 text-base text-gray-500">
-待补充：分析结果与问题处理状态。
-</div>
-</div>
-
-<div class="rounded-xl bg-orange-50 p-5">
-<div class="text-xl font-bold mb-3">代码复杂度</div>
-<div class="text-lg leading-relaxed">
-识别分支较多、需要重点审查的函数。
-</div>
-<div class="mt-5 text-base text-gray-500">
-待补充：复杂度报告与代表性函数。
-</div>
-</div>
-
-</div>
-
-<!--
-对应老师要求：3.6.2 Python 质量工具使用。
-本页为待完成检查清单，不代表已经执行或通过。
-获得实际报告后替换占位内容，必要时拆成独立截图页。
--->
 
 
 ---
@@ -1275,22 +1113,6 @@ layout: default
 不能根据提交次数推断 AI 使用比例。
 AI 辅助比例如为团队估算，应明确说明估算方法，不作为精确测量结果。
 -->
----
-layout: default
----
-
-# Demo & Discussion
-
-06 · 演示与交流
-
-<div class="mt-10 rounded-xl bg-teal-50 p-8">
-<div class="text-2xl font-bold mb-6">本部分目录</div>
-<div class="text-xl leading-loose">
-6.1 功能演示<br>
-6.2 参考文献与开源来源<br>
-6.3 总结与问答
-</div>
-</div>
 
 ---
 layout: default
