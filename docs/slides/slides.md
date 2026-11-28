@@ -587,7 +587,7 @@ layout: default
 | --- | --- | --- | --- |
 | 测试与集成 | SVG 素材校验误报 | Windows / Linux 换行字节不同，原始摘要不一致 | 统一 SVG 换行后校验；增加回归测试 |
 | 接口与模型输出 | 多任务方案调整失败 | 16 项方案超过旧接口 12 项调整上限 | 调整容量；完善 Schema 校验与错误提示 |
-| 智能体规划 | 任务拆分与时间可行性 | 候选任务需核对材料、依赖与时间预算 | 增加一次语义审查、试排及必要的范围修订 |
+| 智能体规划 | 任务拆分与时间可行性 | 优先将时间作为任务推荐要素，多冗余任务 | 将时间设为限制项，优先按任务和用户需求推荐 |
 
 </div>
 
@@ -1140,7 +1140,7 @@ SQLAlchemy 定义 records 表；本机运行 PostgreSQL，通过 JSON 字段保�
 <div class="mt-4 rounded-xl bg-teal-50 p-4">
 <div class="text-xl font-bold mb-2">读取与隔离</div>
 <div class="text-lg leading-relaxed">
-仓储查询按 owner 与 kind 筛选记录。契合我们需要频繁更新用户偏好与状态的任务流程。
+仓储查询按 owner 与 kind 筛选记录。
 </div>
 </div>
 
@@ -1148,7 +1148,7 @@ SQLAlchemy 定义 records 表；本机运行 PostgreSQL，通过 JSON 字段保�
 </div>
 
 <div class="mt-5 text-base text-gray-600">
-设计取舍：统一记录结构便于迭代；业务字段约束与关联校验更多由应用层承担。
+设计取舍：统一记录结构便于迭代，契合我们需要频繁更新用户偏好与状态的任务流程。
 </div>
 
 <!--
