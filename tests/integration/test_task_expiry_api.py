@@ -42,6 +42,7 @@ def test_report_samples_expired_without_changing_ability_and_new_chat_ignores_th
     assert all(item['level']=='证据不足' for item in report['dimensions'])
     def invoke(state):
         assert state['context']['execution_reference']['expired_reference']['total']==0
+        assert state['context']['workload']['expired_tasks']==10
         return {'route':'recommend','result':{'items':[],'dialogue_reply':'先核对可投入时间。'}}
     monkeypatch.setattr(routes,'runtime_settings',lambda _: {})
     monkeypatch.setattr(routes.workflow,'invoke',invoke)

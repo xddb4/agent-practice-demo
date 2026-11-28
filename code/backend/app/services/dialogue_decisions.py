@@ -9,6 +9,7 @@ from .plans import linked_tasks, plan_items
 from .task_expiry import sweep_expired
 from .task_lifecycle import stamp_tasks
 from .tasks import validate_tasks
+from .planning_context import coordination_fingerprint
 
 
 def restored_tasks(tasks, previous, hidden, touched):
@@ -41,6 +42,9 @@ class DialogueDecisionService:
         snapshot = self.repository.get(for_update=True)
         state = sweep_expired(snapshot.data) if snapshot else {'tasks': [], 'evidence': []}
         archived = state.get('expired_tasks', [])
+        basis = pending.get('coordination_fingerprint')
+        if basis and basis != coordination_fingerprint(state['tasks'], state.get('evidence', []), archived):
+            raise HTTPException(409, '任务负担或能力证据已有更新，请放弃旧建议并重新生成')
         own_expired = [item['task'] for item in archived if item['task'].get('agent_run_id') == plan_id]
         combined = [*state['tasks'], *own_expired]
         preview = prepare_changes(data, combined, plan_id, pending['changes'])

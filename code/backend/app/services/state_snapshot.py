@@ -12,14 +12,17 @@ from .tasks import validate_tasks
 def validate_evidence(evidence):
     for item in evidence:
         completion = item.get('source_type') == 'task_completion'
+        reading = item.get('source_type') == 'material_reading'
         accepted = item.get('status') == '已接受'
-        unknown_dimension = completion and item.get('dim') == -1 and not accepted
+        unknown_dimension = (completion or reading) and item.get('dim') == -1 and not accepted
         if item.get('dim') not in range(6) and not unknown_dimension:
             raise HTTPException(422, '证据维度或状态无效')
         if item.get('status') not in ['待确认', '已接受', '已拒绝', '待观察']:
             raise HTTPException(422, '证据维度或状态无效')
         if completion and accepted and not item.get('completion_details_confirmed'):
             raise HTTPException(422, '请先补充任务实际成果或过程，再接受为成长证据')
+        if reading and accepted and not item.get('personal_details_confirmed'):
+            raise HTTPException(422, '附件内容不等于个人成果，请先补充自己的实际过程或反思，再接受为成长证据')
 
 
 def incoming_tasks(tasks, previous):

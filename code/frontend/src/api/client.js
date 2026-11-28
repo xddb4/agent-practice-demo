@@ -45,3 +45,48 @@ async function reviewAttachmentPrivacy(privacy, name) {
   showStudyAlert(attachmentPrivacyMessage({ ...privacy, file_name: name }), '附件需要修改');
   return false;
 }
+
+function materialCitationsHTML(citations = [], retrieval = []) {
+  const warnings = retrieval
+    .filter((item) => ['no_match', 'legacy_excerpt', 'overview'].includes(item.status))
+    .map(
+      (item) =>
+        '<p class="tiny">' +
+        esc(item.name) +
+        '：' +
+        esc(
+          {
+            no_match: '未找到与本轮问题匹配的段落，请补充关键词或指定章节。',
+            legacy_excerpt: '仅有旧版前部摘录，不能视为全文检索。',
+            overview: '本轮仅提供概览片段，不能据此确认具体实验结论。',
+          }[item.status],
+        ) +
+        '</p>',
+    )
+    .join('');
+  if (!citations.length) return warnings;
+  return (
+    warnings +
+    '<details class="preview-item"><summary>本次提供的资料摘录（' +
+    citations.length +
+    '处）</summary><p class="tiny">这些是参考资料，不代表你的个人成果；具体结论请对照回答中的引用。</p>' +
+    citations
+      .slice(0, 18)
+      .map((item) => {
+        const location = item.page ? ' · 第' + item.page + '页' : ' · 提取段落' + item.paragraph;
+        const label = '[' + item.id + '] ' + item.file_name + location;
+        const title = /^\/api\/files\/[0-9a-f-]{36}$/i.test(item.url || '')
+          ? '<a href="' +
+            esc(item.url) +
+            '" target="_blank" rel="noreferrer">' +
+            esc(label) +
+            '</a>'
+          : esc(label);
+        return (
+          '<p><b>' + title + '</b></p><p style="white-space:pre-wrap">' + esc(item.quote) + '</p>'
+        );
+      })
+      .join('') +
+    '</details>'
+  );
+}

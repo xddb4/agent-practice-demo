@@ -82,7 +82,7 @@ def guard_model_output(value):
         category=value.get('safety_refusal')
         if category in REPLIES:raise SafetyRefusal(category)
         for key,item in value.items():
-            if key not in ('id','request_id','agent_run_id','task_key','url','checked_at'):guard_model_output(item)
+            if key not in ('id','file_id','request_id','agent_run_id','task_key','url','checked_at'):guard_model_output(item)
     elif isinstance(value,list):
         for item in value:guard_model_output(item)
 

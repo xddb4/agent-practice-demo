@@ -39,7 +39,7 @@ def test_weekly_courses_respect_start_date_and_completed_fixed_tasks_still_occup
     assert any(stamp.hour == 10 for stamp in first)
     assert not any(stamp.hour == 12 for stamp in first)
     assert not any(stamp.hour == 10 for stamp in slots[1])
-    assert budget['minutes_available'] == 240
+    assert budget['minutes_available'] == 150
     assert budget['longest_contiguous_minutes'] == 120
 
 

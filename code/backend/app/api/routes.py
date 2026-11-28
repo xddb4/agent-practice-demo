@@ -13,6 +13,7 @@ from core_engine.ai.skills import SKILL_LABELS, skills_for_request
 from core_engine.ai.workflows.plan_dialogue import workflow as dialogue_workflow
 from ..services.agent_errors import diagnose
 from ..services.request_errors import invalid_agent_input
+from ..services.material_provenance import attach_material_provenance
 from ..services.plans import plan_title,plan_payload,dialogue_title
 from ..services.plan_dialogue import dialogue_context, prepare_changes
 from ..services.tasks import validate_tasks
@@ -20,6 +21,8 @@ from ..schemas.requests import DialogueEvidenceReview
 from ..services.stream_events import ensure_stream_active
 from .streaming import stream_response, cancel_stream, job_key, public_job
 from .model_settings import router as model_settings_router
+from ..services.long_term_memory import preference_context
+from ..services.planning_context import report_dimensions, coordination_fingerprint
 from ..services.memory import unpack,pack,record_bytes,cleanup_candidates
 from ..services.completion_stats import merge_completion_ids
 from ..services.completion_evidence import completion_snapshot
@@ -230,8 +233,8 @@ def finish_dialogue_request(db, owner, request_id):
         row.data={'status':'completed'}
 
 
-def read_plan_attachments(owner, material_ids, images, *, text_limit=3500):
-    return AttachmentService(root).read_plan_materials(owner, material_ids, images, text_limit=text_limit)
+def read_plan_attachments(owner, material_ids, images, *, text_limit=3500, query=None):
+    return AttachmentService(root).read_plan_materials(owner, material_ids, images, text_limit=text_limit, query=query)
 
 
 
@@ -333,7 +336,7 @@ def dialogue_payload(record, data):
     messages = chat.get('messages', [])
     can_withdraw = len(messages) >= 2 and [turn['role'] for turn in messages[-2:]] == ['user', 'assistant'] and not any(item.get('status')=='submitted' for item in messages[-1].get('evidence_candidates', []))
     token = hashlib.sha256(json.dumps(messages, sort_keys=True).encode()).hexdigest() if can_withdraw else None
-    public_messages = [{key: value for key, value in turn.items() if key in ('role', 'text', 'skills', 'turn_id', 'evidence_candidates', 'sources', 'search_status')} for turn in messages]
+    public_messages = [{key: value for key, value in turn.items() if key in ('role', 'text', 'skills', 'turn_id', 'evidence_candidates', 'sources', 'search_status', 'material_citations', 'material_retrieval')} for turn in messages]
     return {'id': record.id, 'title': plan_title(data), 'dialogue_title': dialogue_title(data), 'messages': public_messages, 'withdraw_token': token,
             'skill_profile': chat.get('skill_profile', 'auto'),
             'pending': {'id': pending['id'], 'preview': pending['preview']} if pending else None}
@@ -407,10 +410,13 @@ def send_dialogue(plan_id: str, body: DialogueMessage, owner=Depends(uid)):
         raise HTTPException(409, '请先确认或放弃上一轮调整建议')
     messages = chat.get('messages', [])
     latest_state = get_state(owner)
+    planning_basis = coordination_fingerprint(latest_state['tasks'], latest_state.get('evidence', []), latest_state.get('expired_tasks', []))
     tasks = latest_state['tasks']
     context = dialogue_context(baseline, tasks, plan_id, messages, message, latest_state.get('evidence', []),latest_state.get('expired_tasks',[]))
+    context['用户长期偏好'] = preference_context(owner)
     skills = skills_for_request('recommend', body.skill_profile, plan_title(baseline))
-    materials = read_plan_attachments(owner, body.material_ids, body.attachment_images)
+    material_ids = body.material_ids or baseline.get('material_ids', [])
+    materials = read_plan_attachments(owner, material_ids, body.attachment_images, query=message)
     settings = runtime_settings(owner)
     begin_dialogue_request(owner,body.request_id)
     try:
@@ -419,6 +425,9 @@ def send_dialogue(plan_id: str, body: DialogueMessage, owner=Depends(uid)):
             if materials or body.attachment_images:
                 state.update(materials=materials, attachment_images=body.attachment_images)
             result = dialogue_workflow.invoke(state)['result']
+            result = attach_material_provenance(result, materials)
+            if materials:
+                result['evidence_candidates'] = []
     except SafetyRefusal:raise
     except Exception as error:
         error_id = uuid.uuid4().hex[:12]
@@ -435,18 +444,26 @@ def send_dialogue(plan_id: str, body: DialogueMessage, owner=Depends(uid)):
         if snapshot:snapshot.data=sweep_expired(snapshot.data)
         current_tasks = snapshot.data['tasks'] if snapshot else []
         archived=snapshot.data.get('expired_tasks',[]) if snapshot else []
-        if dialogue_context(data, current_tasks, plan_id, messages, message, snapshot.data.get('evidence', []) if snapshot else [],archived) != context:
+        refreshed_context = dialogue_context(data, current_tasks, plan_id, messages, message, snapshot.data.get('evidence', []) if snapshot else [],archived)
+        refreshed_context['用户长期偏好'] = preference_context(owner)
+        if refreshed_context != context:
             raise HTTPException(409, '相关日程或能力证据已有更新，请重新发送')
+        if planning_basis != coordination_fingerprint(current_tasks, snapshot.data.get('evidence', []) if snapshot else [], archived):
+            raise HTTPException(409, '任务负担或能力证据已有更新，请重新发送')
         linked_expired=[item['task'] for item in archived if item['task'].get('agent_run_id')==plan_id]
         preview = prepare_changes(data, [*current_tasks,*linked_expired], plan_id, result['changes'])
         pending = {'id': str(uuid.uuid4()), 'changes': result['changes'], 'preview': preview} if preview else None
+        if pending:
+            pending['coordination_fingerprint'] = coordination_fingerprint(current_tasks, snapshot.data.get('evidence', []) if snapshot else [], archived)
         memory = result.get('memory') if result.get('memory') is not None else chat.get('memory', '')
         candidates=[{**item,'id':uuid.uuid4().hex,'status':'pending'} for item in result.get('evidence_candidates', [])
                     if item.get('quote') and item['quote'] in message]
-        data = {**data, 'dialogue': {'messages': [*messages, {'role': 'user', 'text': message},
+        data = {**data, 'material_ids': [str(key) for key in material_ids], 'dialogue': {'messages': [*messages, {'role': 'user', 'text': message},
                 {'role': 'assistant', 'text': result['reply'], 'skills': [SKILL_LABELS[key] for key in skills],
                  'turn_id': uuid.uuid4().hex, 'evidence_candidates':candidates, 'previous_memory': chat.get('memory', ''),
-                 'sources':result.get('sources', []), 'search_status':result.get('search_status', {})}],
+                 'sources':result.get('sources', []), 'search_status':result.get('search_status', {}),
+                 'material_citations':result.get('material_citations', []),
+                 'material_retrieval':result.get('material_retrieval', [])}],
                 'skill_profile': body.skill_profile, 'pending': pending,
                 'memory': memory}}
         record.data = data
@@ -535,11 +552,11 @@ def cleanup_memory(body:MemoryAction,owner=Depends(uid)):
 @router.get('/api/report')
 def report(owner=Depends(uid)):
     state=get_state(owner); evidence=[e for e in state['evidence'] if e.get('status')=='已接受']
-    return {'generated_at':datetime.now(timezone.utc).isoformat(),'execution_reference':execution_context(state['tasks'],expired_tasks=state.get('expired_tasks',[])),'dimensions':[{'name':d,'evidence':[e for e in evidence if e.get('dim')==i],'level':'已有过程证据，水平待评估' if any(e.get('dim')==i for e in evidence) else '证据不足','trend':'暂无可比历史','confidence':'有限','next':'补充含问题、方法、对照数据和反思的作品'} for i,d in enumerate(DIMENSIONS)]}
+    return {'generated_at':datetime.now(timezone.utc).isoformat(),'execution_reference':execution_context(state['tasks'],expired_tasks=state.get('expired_tasks',[])),'dimensions':report_dimensions(evidence, include_evidence=True)}
 @router.get('/api/health')
 def health():
     with Session() as db: db.execute(select(Record.id).limit(1))
-    return {'status':'ok','agent':os.getenv('MODEL_PROVIDER','qwen') if os.getenv('MODEL_API_KEY') else 'offline','model':os.getenv('MODEL_NAME') if os.getenv('MODEL_API_KEY') else None,'database': 'postgresql' if os.getenv('DATABASE_URL','').startswith('postgresql') else 'sqlite-local'}
+    return {'status':'ok','agent':os.getenv('MODEL_PROVIDER','qwen') if os.getenv('MODEL_API_KEY') else 'offline','model':os.getenv('MODEL_NAME') if os.getenv('MODEL_API_KEY') else None,'database': 'postgresql' if os.getenv('DATABASE_URL','').startswith('postgresql') else 'sqlite-local','material_retrieval':'local_keyword_v1'}
 
 root=PROJECT_ROOT
 

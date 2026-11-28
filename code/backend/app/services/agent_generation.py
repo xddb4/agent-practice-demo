@@ -18,6 +18,9 @@ from .context import bounded_context
 from .model_settings import use_settings
 from .plans import plan_payload, plan_title
 from .stream_events import ensure_stream_active
+from .material_provenance import attach_material_provenance, personal_evidence_only
+from .long_term_memory import preference_context
+from .task_expiry import expiry_reference
 
 
 log = logging.getLogger('studypilot')
@@ -64,6 +67,8 @@ def initial_dialogue(body, result):
         'messages': [
             {'role': 'user', 'text': body.dialogue_message},
             {'role': 'assistant', 'text': reply,
+             'material_citations': generated.get('material_citations', []),
+             'material_retrieval': generated.get('material_retrieval', []),
              'skills': [skill['label'] for skill in generated.get('skills', []) if 'label' in skill]},
             {'role': 'system', 'text': '准备方案已保存，可以继续对话。'},
         ],
@@ -85,6 +90,7 @@ class AgentGenerationService:
         materials = self.read_attachments(
             owner, body.material_ids, body.attachment_images,
             text_limit=30000 if body.route == 'evidence' else 3500,
+            query=body.dialogue_message or body.text,
         )
         settings = self.load_settings(owner)
         context, schedule_tasks = self._context(body, owner)
@@ -99,21 +105,28 @@ class AgentGenerationService:
 
     def _context(self, body, owner):
         context = self.load_state(owner)
+        context['long_term_memory'] = preference_context(owner)
         context['evidence'] = [item for item in context['evidence'] if item.get('status') == '已接受']
-        if body.route in ('auto', 'recommend'):
-            context['expired_tasks'] = []
         if body.base_plan_id:
             context['reference_plan'] = reference_plan(owner, body.base_plan_id)
         schedule_tasks = redact_context(context.get('tasks', []))
-        return redact_context(bounded_context(context)), schedule_tasks
+        view = bounded_context(context, topic=body.dialogue_message or body.text)
+        if body.route in ('auto', 'recommend'):
+            # A new goal sees the aggregate pressure, not unrelated archived task details.
+            view['execution_reference']['expired_reference'] = expiry_reference([])
+        return redact_context(view), schedule_tasks
 
     def _invoke(self, body, settings, context, schedule_tasks, materials):
         try:
             with use_settings(settings):
-                return self.workflow.invoke({
+                result = self.workflow.invoke({
                     **body.model_dump(exclude={'material_ids', 'request_id'}),
                     'context': context, 'schedule_tasks': schedule_tasks, 'materials': materials,
                 })
+                result['result'] = attach_material_provenance(result['result'], materials)
+                if result['route'] == 'evidence':
+                    result['result'] = personal_evidence_only(result['result'], body.text, materials)
+                return result
         except SafetyRefusal:
             raise
         except Exception as error:
@@ -130,6 +143,7 @@ class AgentGenerationService:
             'route': result['route'], 'image': bool(body.image), 'input_source': body.text,
             'created_at': datetime.now(timezone.utc).isoformat(), 'parent_plan_id': body.base_plan_id,
             'material_names': [item['name'] for item in materials],
+            'material_ids': [str(key) for key in body.material_ids],
             **result['result'], **initial_dialogue(body, result), 'status': 'pending',
         }
         with Session() as db:

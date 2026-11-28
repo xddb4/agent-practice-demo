@@ -65,7 +65,10 @@ class PlanScheduler:
         self.graph = TaskGraph(items)
         self.budget = budget
         copied_slots = {week: values.copy() for week, values in slots.items()}
-        self.pool = ReservationPool(copied_slots, {week: budget['weekly_minutes'] for week in slots})
+        weeks = budget.get('weeks', [])
+        self.pool = ReservationPool(copied_slots, {
+            week: weeks[week]['available_minutes'] if week < len(weeks) else budget['weekly_minutes']
+            for week in slots})
         self.now = now
         self.result = ScheduleResult()
 

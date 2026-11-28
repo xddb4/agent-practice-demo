@@ -523,7 +523,9 @@ function openPlanDialogue(id = null, reference = null, view = {}) {
               (turn.skills?.length
                 ? '<small>辅导方式 · ' + esc(turn.skills.join('、')) + '</small>'
                 : '') +
-              (turn.sources?.length || turn.search_status?.status === 'failed'
+              (turn.sources?.length ||
+              turn.search_status?.status === 'failed' ||
+              turn.material_retrieval?.length
                 ? referenceStatusHTML(turn)
                 : '') +
               (turn.role !== 'system'

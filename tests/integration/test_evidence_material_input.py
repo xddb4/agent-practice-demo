@@ -25,9 +25,10 @@ def test_long_redacted_evidence_reaches_workflow_as_owned_material(monkeypatch, 
     assert uploaded.json()['privacy']['redacted']
     payload = {'route': 'evidence', 'text': '已完成论文阅读和复现', 'material_ids': [uploaded.json()['id']]}
     def capture(state):
-        assert len(state['materials'][0]['text']) == 30000
+        assert 0 < len(state['materials'][0]['text']) <= 30000
+        assert state['materials'][0]['retrieval'] == 'matched'
         assert 'author@example.com' not in str(state)
-        assert '[邮箱已隐藏]' in state['materials'][0]['text']
+        assert '实验记录' in state['materials'][0]['text']
         assert '用户上传的辅助资料摘录' in message_content(state)[1]['text']
         return {'route': 'evidence', 'result': {'items': [], 'notice': '等待核对'}}
     monkeypatch.setattr(routes.workflow, 'invoke', capture)

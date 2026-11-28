@@ -8,6 +8,9 @@ function evidenceGroups() {
 }
 function evidenceDetailHTML(item) {
   return (
+    (item.source_type === 'material_reading'
+      ? '<p class="tiny">来源：阅读或作品自述 · 附件作者的成果不等于你的能力，请补充个人过程</p>'
+      : '') +
     (item.source_type === 'task_completion'
       ? '<p class="tiny">来源：已完成的灵活任务 · 完成自述，需补充实际成果或过程</p>'
       : '') +
@@ -20,7 +23,10 @@ function evidenceDetailHTML(item) {
     esc(item.body) +
     '</p><p>' +
     esc(item.desc || '') +
-    '</p>'
+    '</p>' +
+    (typeof materialCitationsHTML === 'function'
+      ? materialCitationsHTML(item.material_citations)
+      : '')
   );
 }
 
@@ -122,6 +128,15 @@ evidenceState = async function (id, status, processed = false) {
   const candidate = evidence.find((e) => e.id === id);
   if (
     status === '已接受' &&
+    candidate.source_type === 'material_reading' &&
+    (!candidate.personal_details_confirmed || candidate.dim < 0)
+  )
+    return showStudyAlert(
+      '请点击“修改”，补充你自己的阅读过程、成果或反思并选择能力方向。附件作者的成果不能直接归为你的能力。',
+      '请补充个人依据',
+    );
+  if (
+    status === '已接受' &&
     candidate.source_type === 'task_completion' &&
     (!candidate.completion_details_confirmed || candidate.dim < 0)
   )
@@ -174,6 +189,15 @@ async function saveEditedEvidence(id) {
   if (!title || !body || !Number.isInteger(dim) || dim < 0 || dim > 5)
     return showStudyAlert('请填写标题、内容并选择关联能力。', '请补充证据');
   if (
+    item.source_type === 'material_reading' &&
+    !item.personal_details_confirmed &&
+    body === item.body.trim()
+  )
+    return showStudyAlert(
+      '请补充你实际做过的过程、成果或反思，不能只保留“读过论文”。',
+      '请补充个人依据',
+    );
+  if (
     item.source_type === 'task_completion' &&
     !item.completion_details_confirmed &&
     body === item.body.trim()
@@ -188,6 +212,7 @@ async function saveEditedEvidence(id) {
     dim,
     status: '待确认',
     ...(item.source_type === 'task_completion' ? { completion_details_confirmed: true } : {}),
+    ...(item.source_type === 'material_reading' ? { personal_details_confirmed: true } : {}),
   };
   if (
     await persistEvidenceChange(() => {

@@ -53,3 +53,18 @@ test('删除需确认，取消保留记录，确认后从持久化数据移除',
 test('保存失败会恢复原状态',async()=>{
  const state=setup();state.saveQueue=Promise.reject(Error('offline'));state.saveQueue.catch(()=>{});await state.evidenceState(1,'已拒绝');assert.equal(state.evidence[0].status,'待确认');
 });
+
+test('只读论文的记录不能直接接受，补充个人过程并选择维度后才允许确认',async()=>{
+ const state=setup();
+ state.evidence=[{id:10,title:'阅读记录',body:'我读了这篇论文',dim:-1,status:'待确认',source_type:'material_reading',kind:'self_report',personal_details_confirmed:false}];
+ state.showStudyAlert=(message)=>{state.alert=message};
+ await state.evidenceState(10,'已接受');
+ assert.equal(state.evidence[0].status,'待确认');assert.match(state.alert,/个人|自己的/);
+ state.val=key=>({'edit-title':'阅读反思','edit-body':'我对照两幅图表总结了数据范围，并写下复现疑问。','edit-desc':'用户自述','edit-dim':'2'})[key];
+ await state.saveEditedEvidence(10);
+ assert.equal(state.evidence[0].personal_details_confirmed,true);
+ assert.equal(state.evidence[0].status,'待确认');
+ await state.evidenceState(state.evidence[0].id,'已接受');
+ assert.equal(state.evidence[0].status,'已接受');
+ assert.equal(state.evidence[0].kind,'self_report');
+});

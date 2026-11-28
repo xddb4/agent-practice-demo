@@ -81,6 +81,10 @@ function handleAgentResult(result) {
         desc: item.rationale,
         dim: abilities.indexOf(item.dimension),
         status: '待确认',
+        source_type: item.source_type,
+        kind: item.kind,
+        personal_details_confirmed: item.personal_details_confirmed,
+        material_citations: result.material_citations || [],
       })),
     );
     save();
@@ -787,11 +791,16 @@ function reviewValidationError(node, message) {
   showStudyAlert(message);
 }
 function referenceStatusHTML(context) {
+  const materialHTML =
+    typeof materialCitationsHTML === 'function'
+      ? materialCitationsHTML(context?.material_citations, context?.material_retrieval)
+      : '';
   const sources = (context?.sources || []).filter((source) => /^https?:\/\//.test(source.url));
   const status = context?.search_status;
   if (sources.length) {
     const checked = localMoment(status?.checked_at || sources[0].checked_at);
     return (
+      materialHTML +
       '<section class="preview-item"><b>参考资料（' +
       sources.length +
       '条检索结果）</b><p class="tiny">以下为搜索取得的资料；具体建议的依据以回答中的引用为准。</p>' +
@@ -824,6 +833,9 @@ function referenceStatusHTML(context) {
     failed: status?.message || '联网检索失败，本次方案未使用外部资料。',
   };
   return (
-    '<p class="tiny">' + esc(messages[status?.status] || '当前结果未附可核验的参考来源。') + '</p>'
+    materialHTML +
+    '<p class="tiny">' +
+    esc(messages[status?.status] || '当前结果未附可核验的参考来源。') +
+    '</p>'
   );
 }

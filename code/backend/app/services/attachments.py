@@ -8,8 +8,11 @@ from pathlib import Path
 import pymupdf
 from fastapi import HTTPException
 
-from ..core.db import Session
+from ..core.db import Session, Record
 from ..repositories.files import FileRepository
+from ..repositories.material_documents import MaterialDocumentRepository
+from .material_documents import build_document
+from .material_retrieval import retrieve_material
 from .material_privacy import prepare_material_text
 from .ai_safety import SafetyRefusal
 
@@ -54,13 +57,20 @@ TEXT_READERS = {
 }
 
 
-def read_material(repository, file_id, text_limit=3500):
+def read_material(repository, file_id, text_limit=3500, query=None, prefix='M1'):
     attachment = repository.get(file_id, detail='辅助资料不存在')
     material_text = attachment.data.get('text', '').strip()
     if not material_text:
         raise HTTPException(422, '辅助资料没有可读取的正文，请粘贴关键信息到情况备注')
     prepared = prepare_material_text(material_text)
     name = prepare_material_text(attachment.data['name']).text
+    if query is not None:
+        documents = MaterialDocumentRepository(repository.db, repository.owner)
+        if repository.db.get(Record, 'material:' + str(file_id)):
+            return retrieve_material(documents, file_id, name[:180], query, text_limit, prefix)
+        return {'name': name[:180], 'text': prepared.text[:text_limit],
+                'file_id': str(file_id), 'retrieval': 'legacy_excerpt',
+                'method': 'legacy_prefix', 'citations': []}
     return {'name': name[:180], 'text': prepared.text[:text_limit]}
 
 
@@ -68,7 +78,7 @@ class AttachmentService:
     def __init__(self, root):
         self.root = root
 
-    def read_plan_materials(self, owner, material_ids, images, *, text_limit=3500):
+    def read_plan_materials(self, owner, material_ids, images, *, text_limit=3500, query=None):
         if len(material_ids) + len(images) > 3:
             raise HTTPException(422, '每条消息最多添加 3 个附件')
         for image in images:
@@ -77,7 +87,8 @@ class AttachmentService:
             return []
         with Session() as db:
             repository = FileRepository(db, owner)
-            return [read_material(repository, file_id, text_limit) for file_id in dict.fromkeys(material_ids)]
+            return [read_material(repository, file_id, text_limit, query, 'M' + str(index + 1))
+                    for index, file_id in enumerate(dict.fromkeys(material_ids))]
 
     async def upload(self, file, owner):
         extension = Path(file.filename or '').suffix.lower()
@@ -110,14 +121,21 @@ class AttachmentService:
         if name.emails or name.phones:
             privacy.update(redacted=True, message='已隐藏附件正文或文件名中的邮箱、手机号，分析仅使用脱敏内容；原文件仍保存在你的附件区。')
         key = str(uuid.uuid4())
+        document, chunks = build_document(key, safe_name, content.text, extension)
         folder = self.root / 'uploads'
         folder.mkdir(exist_ok=True)
-        (folder / key).write_bytes(data)
-        with Session() as db:
-            FileRepository(db, owner).add(key, safe_name, content.text[:30000], privacy)
-            db.commit()
+        path = folder / key
+        path.write_bytes(data)
+        try:
+            with Session() as db:
+                FileRepository(db, owner).add(key, safe_name, content.text[:30000], privacy)
+                MaterialDocumentRepository(db, owner).save(document, chunks)
+                db.commit()
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise
         return {'id': key, 'name': safe_name, 'text': content.text[:30000],
-                'url': '/api/files/' + key, 'privacy': privacy}
+                'url': '/api/files/' + key, 'privacy': privacy, 'document': document}
 
     def download(self, key, owner):
         with Session() as db:

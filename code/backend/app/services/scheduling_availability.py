@@ -67,6 +67,7 @@ class FixedScheduleCalendar:
     def busy_intervals(self, day):
         busy = []
         for task in self.tasks:
+            busy.extend(self._suggested_intervals(task, day))
             if not task.get('start') or not task.get('end'):
                 continue
             if not self._matches_day(task, day):
@@ -77,6 +78,28 @@ class FixedScheduleCalendar:
             except (ValueError, TypeError):
                 pass
         return busy
+
+    @staticmethod
+    def _suggested_intervals(task, day):
+        if task.get('start') or task.get('done'):
+            return []
+        intervals = []
+        for session in task.get('suggested_sessions') or []:
+            try:
+                start = datetime.fromisoformat(session['start'])
+                end = datetime.fromisoformat(session['end'])
+                if start.tzinfo is None or end.tzinfo is None:
+                    continue
+                start, end = start.astimezone(TZ), end.astimezone(TZ)
+                lower = max(start, datetime.combine(day, time.min, TZ))
+                upper = min(end, datetime.combine(day + timedelta(days=1), time.min, TZ))
+                if lower < upper:
+                    base = datetime.combine(day, time.min, TZ)
+                    intervals.append((int((lower - base).total_seconds() // 60),
+                                      math.ceil((upper - base).total_seconds() / 60)))
+            except (ValueError, TypeError, KeyError):
+                continue
+        return intervals
 
 
 class AvailabilityBuilder:
@@ -103,6 +126,8 @@ class AvailabilityBuilder:
             'minutes_available': sum(week['available_minutes'] for week in weeks),
             'longest_contiguous_minutes': max((week['longest_contiguous_minutes'] for week in weeks), default=0),
             'target_date': constraints.deadline.isoformat(), 'weeks': weeks,
+            'budget_assumption': '为避免叠加，暂按已有灵活待办与本轮共享每周预算估算；无日期待办先计入首周。'
+                                 '缺失时长未扣除，不能据此保证有空；建议时段尚未锁定。',
         }
 
     def _collect_day(self, day):
@@ -122,9 +147,26 @@ class AvailabilityBuilder:
             week_slots.append(slot)
 
     def _weeks(self, end, weekly):
+        from .planning_context import task_day, task_minutes
+        committed = {}
+        unknown = {}
+        for task in self.calendar.tasks:
+            if task.get('done') or task.get('start'):
+                continue
+            day = task_day(task) or self.now.date()
+            if day > end:
+                continue
+            week = max(0, (day - self.now.date()).days // 7)
+            duration = task_minutes(task)
+            if duration is None:
+                unknown[week] = unknown.get(week, 0) + 1
+                continue
+            committed[week] = committed.get(week, 0) + duration
         return [{
             'start': (self.now.date() + timedelta(days=week * 7)).isoformat(),
             'end': min(end, self.now.date() + timedelta(days=week * 7 + 6)).isoformat(),
-            'available_minutes': min(weekly, len(week_slots)),
-            'longest_contiguous_minutes': min(weekly, self.longest.get(week, 0)),
+            'existing_flexible_minutes': committed.get(week, 0),
+            'unknown_duration_tasks': unknown.get(week, 0),
+            'available_minutes': min(max(0, weekly - committed.get(week, 0)), len(week_slots)),
+            'longest_contiguous_minutes': min(max(0, weekly - committed.get(week, 0)), self.longest.get(week, 0)),
         } for week, week_slots in self.slots.items()]
