@@ -63,8 +63,7 @@ layout: default
 <section class="outline-card blue">
 <h2>05 · 质量与代码统计</h2>
 <p>5.1 质量控制与检查证据</p>
-<p>5.2 Python 代码质量</p>
-<p>5.3 代码规模与 AI 辅助说明</p>
+<p>5.2 代码规模与统计结果</p>
 </section>
 
 <section class="outline-card teal">
@@ -406,10 +405,6 @@ layout: default
 React 与 Vite 为本地 package-lock.json 锁定版本。
 前端当前由 React 外层与工作台脚本共同运行。
 -->
----
-layout: default
----
-
 
 ---
 layout: default
@@ -1066,7 +1061,7 @@ task-description.js 格式未通过；测试与构建被跳过。
 layout: default
 ---
 
-# 5.3 Code Statistics
+# 5.2 Code Statistics
 
 代码规模与统计结果
 
