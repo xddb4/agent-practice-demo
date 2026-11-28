@@ -579,27 +579,24 @@ layout: default
 layout: default
 ---
 
-<div class="task-page">
+# 3.1 Agent Task Orchestration
 
-<header>
-<h1>3.1 Agent Task Orchestration</h1>
-<p>智能体任务编排：总体路由与推荐处理流程</p>
-</header>
+<p class="flow-subtitle">智能体任务编排：总体路由与推荐处理流程</p>
 
-<div class="diagram-grid">
+<div class="flow-grid">
 
-<section class="diagram-panel">
+<section>
 <h2>任务路由</h2>
 
-<div class="diagram">
+<div class="flow-diagram">
 
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 24, "padding": 8}, "themeVariables": {"fontSize": "16px"}}}%%
+```mermaid {scale: 0.85}
+%%{init: {"flowchart": {"nodeSpacing": 10, "rankSpacing": 22, "padding": 6}, "themeVariables": {"fontSize": "15px"}}}%%
 flowchart TB
     A["用户输入"] --> B{"任务路由"}
-    B --> C["日程任务解析"]
-    B --> D["候选证据提取"]
-    B --> E["方案推荐生成"]
+    B --> C["日程任务<br/>解析"]
+    B --> D["候选证据<br/>提取"]
+    B --> E["方案推荐<br/>生成"]
     C --> F["候选结果与核对"]
     D --> F
     E --> F
@@ -611,32 +608,52 @@ flowchart TB
 </div>
 </section>
 
-<section class="diagram-panel">
-<h2>推荐分支详细流程</h2>
+<section>
+<h2>推荐流程①：候选生成</h2>
 
-<div class="diagram">
+<div class="flow-diagram">
 
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 8, "rankSpacing": 8, "padding": 4}, "themeVariables": {"fontSize": "14px"}}}%%
+```mermaid {scale: 0.9}
+%%{init: {"flowchart": {"nodeSpacing": 10, "rankSpacing": 18, "padding": 7}, "themeVariables": {"fontSize": "16px"}}}%%
 flowchart TB
-    A("读取本轮目标与用户上下文")
-    B("计算时间预算与已有任务占用")
-    C("模型生成候选，按需调用 profile、联网搜索")
-    D("结构化校验，失败时最多修复一次")
-    E("检查任务粒度、材料与依赖")
-    F("按预算、空档及依赖顺序试排")
-    G("存在未排下任务且仍有可用预算？")
-    H("尝试调整一次任务范围，重新试排")
+    A("读取本轮目标<br/>与用户上下文")
+    B("计算时间预算<br/>与已有任务占用")
+    C("模型生成候选<br/>按需调用 profile、联网搜索")
+    D("结构化校验<br/>失败时最多修复一次")
+
+    A --> B --> C --> D
+
+    classDef normal fill:#e8f3ff,stroke:#cbd5e1,color:#245493;
+    class A,B,C,D normal;
+```
+
+</div>
+
+<p class="flow-continuation">校验通过后，进入右侧流程② →</p>
+</section>
+
+<section>
+<h2>推荐流程②：审查与试排</h2>
+
+<div class="flow-diagram">
+
+```mermaid {scale: 0.85}
+%%{init: {"flowchart": {"nodeSpacing": 8, "rankSpacing": 12, "padding": 6}, "themeVariables": {"fontSize": "16px"}}}%%
+flowchart TB
+    E("检查任务粒度<br/>材料与依赖")
+    F("按预算、空档<br/>及依赖顺序试排")
+    G("存在未排下任务<br/>且仍有可用预算？")
+    H("调整一次任务范围<br/>重新试排")
     I("返回候选与排期说明")
 
-    A --> B --> C --> D --> E --> F --> G
+    E --> F --> G
     G -->|是| H
     G -->|否| I
     H --> I
 
     classDef normal fill:#e8f3ff,stroke:#cbd5e1,color:#245493;
     classDef condition fill:#f5f9ff,stroke:#b8cde5,stroke-dasharray:4 3,color:#245493;
-    class A,B,C,D,E,F,H,I normal;
+    class E,F,H,I normal;
     class G condition;
 ```
 
@@ -645,113 +662,87 @@ flowchart TB
 
 </div>
 
-<div class="text-grid">
-
-<div class="info-card blue">
-<h3>编排方式</h3>
-<p>LangGraph 状态图组织流程；支持指定类型，自动模式按关键词分流。</p>
-</div>
-
-<div class="info-card teal">
-<h3>职责边界</h3>
-<p>模型生成候选；业务逻辑执行排程检查，并在用户确认后应用与保存。</p>
-</div>
-
-</div>
-
+<div class="flow-notes">
+<p><strong>编排方式：</strong>LangGraph 状态图组织流程；支持指定类型，自动模式按关键词分流。</p>
+<p><strong>职责边界：</strong>模型生成候选；业务逻辑执行排程检查，并在用户确认后应用与保存。</p>
 </div>
 
 <style scoped>
-.task-page {
-  position: absolute;
-  inset: 24px 32px;
-  display: grid;
-  grid-template-rows: 62px minmax(0, 1fr) 86px;
-  gap: 10px;
-}
-
-.task-page header h1 {
-  margin: 0;
-  font-size: 32px;
+h1 {
+  font-size: 30px;
   line-height: 1.2;
+  margin-bottom: 4px;
 }
 
-.task-page header p {
-  margin: 6px 0 0;
-  font-size: 16px;
+.flow-subtitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
   color: #888;
 }
 
-.diagram-grid {
+.flow-grid {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 22px;
-  min-height: 0;
+  grid-template-columns: 0.95fr 1fr 1.05fr;
+  gap: 14px;
+  margin-top: 12px;
+  min-height: 310px;
 }
 
-.diagram-panel {
-  display: grid;
-  grid-template-rows: 24px minmax(0, 1fr);
+.flow-grid section {
   min-width: 0;
-  min-height: 0;
 }
 
-.diagram-panel h2 {
-  margin: 0;
+.flow-grid h2 {
+  margin: 0 0 8px;
   text-align: center;
-  font-size: 16px;
+  font-size: 15px;
+  line-height: 1.4;
   font-weight: 600;
   color: #555;
 }
 
-.diagram {
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
+.flow-diagram {
+  display: flex;
+  justify-content: center;
 }
 
-.diagram :deep(.mermaid) {
-  width: 100%;
-  height: 100%;
+.flow-continuation {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: #777;
 }
 
-.diagram :deep(svg) {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
+.flow-notes {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
 }
 
-.text-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.info-card {
-  padding: 10px 14px;
-  border-radius: 12px;
-}
-
-.info-card h3 {
-  margin: 0 0 5px;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.info-card p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.blue {
-  background: #eff6ff;
-}
-
-.teal {
-  background: #f0fdfa;
+.flow-notes p {
+  margin: 3px 0;
+  font-size: 13px;
+  line-height: 1.5;
 }
 </style>
+
+<!--
+任务路由：
+code/core_engine/ai/workflows/pilot.py
+
+推荐流程：
+code/core_engine/ai/workflows/candidate_generation.py
+code/core_engine/ai/workflows/generation_output.py
+code/core_engine/ai/workflows/task_review.py
+code/core_engine/ai/workflows/generation_planning.py
+
+排期：
+code/backend/app/services/scheduling_engine.py
+
+范围修订可行时采用新方案，否则保留首次试排结果。
+结构化修复与任务范围调整各自有次数限制。
+-->
 ---
 layout: default
 ---
@@ -1086,7 +1077,7 @@ SQLAlchemy 定义 records 表；本机运行 PostgreSQL，通过 JSON 字段保�
 <div class="mt-4 rounded-xl bg-teal-50 p-4">
 <div class="text-xl font-bold mb-2">读取与隔离</div>
 <div class="text-lg leading-relaxed">
-仓储查询按 owner 与 kind 筛选记录。当前模型未声明跨表外键关系。
+仓储查询按 owner 与 kind 筛选记录。契合我们需要频繁更新用户偏好与状态的任务流程。
 </div>
 </div>
 
