@@ -426,10 +426,6 @@ layout: default
 
 </div>
 
-<div class="mt-2 rounded-xl bg-blue-50 p-3 text-sm">
-后端与数据库版本来自本机容器查询；前端版本来自本地锁定文件。详细说明已补入 README。
-</div>
-
 <!--
 对应老师要求：3.2 技术、版本与选型原因。
 本机环境查询日期：2026-11-21。
