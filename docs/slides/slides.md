@@ -521,7 +521,60 @@ SQLAlchemy 访问 PostgreSQL；候选内容经校验和用户确认后应用。
 连线表示模块关联，不表示调用时序。
 图中为逻辑分层，不代表每层独立部署。
 -->
+---
+layout: default
+---
 
+# Agent Implementation Overview
+
+智能体核心组成与代码位置
+
+<div class="agent-overview">
+
+| 组成 | 主要代码位置 | 当前实现 |
+| --- | --- | --- |
+| **任务编排** | 智能体：`workflows/pilot.py`<br>`workflows/generation_planning.py` | LangGraph 路由与候选生成；结合目标和任务负担审查，按预算、空档及依赖试排。 |
+| **工具调用** | 智能体：`tools/profile.py`<br>`tools/research.py` | 提供用户上下文与按需联网搜索；附件提取和片段检索由后端处理。 |
+| **记忆** | 后端：`dialogue_history.py`<br>`long_term_memory.py`、`context.py` | 组织当前上下文、方案内摘要与跨方案记忆；每轮读取实时任务状态。 |
+| **护栏** | 后端：`ai_safety.py`<br>`material_privacy.py` | 检查输入、上下文与输出；对提取正文中的部分联系方式脱敏，阻止并定位已识别风险。 |
+| **专业知识与资料库** | 智能体：`skills/`<br>后端：`material_documents.py`、`material_retrieval.py` | 领域 Skill 提供方法指导；用户私有资料分段保存，按问题检索相关片段。 |
+
+</div>
+
+<div class="mt-3 text-xs text-gray-500 leading-relaxed">
+智能体路径前缀：code/core_engine/ai/<br>
+后端路径前缀：code/backend/app/services/
+</div>
+
+<style scoped>
+.agent-overview {
+  margin-top: 18px;
+}
+.agent-overview table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.agent-overview th,
+.agent-overview td {
+  padding: 10px 8px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.agent-overview th:nth-child(1) {
+  width: 17%;
+}
+.agent-overview th:nth-child(2) {
+  width: 38%;
+}
+.agent-overview th:nth-child(3) {
+  width: 45%;
+}
+.agent-overview code {
+  font-size: 12px;
+}
+</style>
 
 ---
 layout: default
@@ -529,52 +582,55 @@ layout: default
 
 # 3.1 Agent Task Orchestration
 
-智能体任务编排：显式路由与分类处理
+任务编排：生成候选、检查可行性、等待确认
 
 <div class="flex justify-center">
 
 ```mermaid {scale: 0.85}
 flowchart LR
-    INPUT["用户输入"] --> ROUTER{"任务路由"}
-    ROUTER --> SCHEDULE["日程任务解析"]
-    ROUTER --> EVIDENCE["候选证据提取"]
-    ROUTER --> RECOMMEND["方案推荐生成"]
-    SCHEDULE --> RESULT["候选结果与核对"]
-    EVIDENCE --> RESULT
-    RECOMMEND --> RESULT
+    A["目标与上下文"] --> B["预算与任务占用"]
+    B --> C["模型生成候选"]
+    C --> D["结构化校验"]
+    D --> E["质量审查与试排"]
 ```
 
 </div>
 
-<div class="grid grid-cols-2 gap-6 mt-4">
+<div class="grid grid-cols-2 gap-6 mt-6">
 
-<div class="rounded-xl bg-blue-50 p-4">
+<div class="rounded-xl bg-blue-50 p-5">
+<div class="text-xl font-bold mb-3">工作流组织</div>
+<div class="text-lg leading-relaxed">
+LangGraph 分流日程、证据与推荐请求。推荐流程检查任务粒度、材料、依赖和时间预算。
+</div>
+</div>
 
-<div class="text-xl font-bold mb-2">编排方式</div>
-<div class="text-base leading-relaxed">
-LangGraph 状态图组织流程；支持指定类型，自动模式按关键词分流。
+<div class="rounded-xl bg-teal-50 p-5">
+<div class="text-xl font-bold mb-3">一次范围修订</div>
+<div class="text-lg leading-relaxed">
+存在未排下任务且仍有预算时，尝试调整一次任务范围并重新试排；未解决项保留说明，不伪造可完成日期。
+</div>
 </div>
 
 </div>
 
-<div class="rounded-xl bg-teal-50 p-4">
-
-<div class="text-xl font-bold mb-2">职责边界</div>
-<div class="text-base leading-relaxed">
-模型生成候选；业务逻辑执行排程检查，并在用户确认后应用与保存。
-</div>
-
-</div>
-
+<div class="mt-4 text-base text-gray-600">
+模型提出候选，确定性代码负责排程；正式任务写入仍需用户确认。
 </div>
 
 <!--
-对应老师要求：3.5.3 智能体任务编排。
-依据：code/core_engine/ai/workflows/pilot.py。
-自动路由为关键词规则。
-推荐流程内部工具调用与审查在后续页展开。
--->
+核心代码：
+code/core_engine/ai/workflows/pilot.py
+code/core_engine/ai/workflows/candidate_generation.py
+code/core_engine/ai/workflows/generation_output.py
+code/core_engine/ai/workflows/generation_planning.py
+code/core_engine/ai/workflows/task_review.py
+code/backend/app/services/scheduling_engine.py
 
+图示为推荐流程摘要。
+结构化输出阶段校验失败最多修复一次。
+范围修订仅在新方案可行时替换原结果，否则保留首次试排结果。
+-->
 
 ---
 layout: default
@@ -582,46 +638,50 @@ layout: default
 
 # 3.1 Tool Calling Design
 
-工具调用：获取用户信息与外部资料
+工具调用：模型按需调用，程序执行并回传
 
-<div class="flex justify-center">
-
-```mermaid {scale: 1}
-flowchart LR
-    MODEL["模型提出工具调用"] --> EXEC["程序执行已注册工具"]
-    EXEC --> PROFILE["用户画像读取"]
-    EXEC --> SEARCH["研究检索"]
-    PROFILE --> RETURN["工具结果回传"]
-    SEARCH --> RETURN
-    RETURN --> MODEL
-```
-
-</div>
-
-<div class="grid grid-cols-2 gap-6 mt-4">
+<div class="grid grid-cols-2 gap-6 mt-6">
 
 <div class="rounded-xl bg-blue-50 p-5">
-<div class="text-2xl font-bold mb-2">工具分工</div>
+<div class="text-xl font-bold mb-3">画像工具 profile</div>
 <div class="text-lg leading-relaxed">
-画像工具提供当前用户上下文；检索工具获取外部资料，保留来源与检索状态。
+读取本轮已组装的用户上下文，为生成提供任务、日程与已确认信息。
 </div>
 </div>
 
 <div class="rounded-xl bg-teal-50 p-5">
-<div class="text-2xl font-bold mb-2">调用边界</div>
+<div class="text-xl font-bold mb-3">搜索工具 search</div>
 <div class="text-lg leading-relaxed">
-推荐入口的工具循环最多 5 轮；达到上限后要求模型根据已有结果生成候选，并说明未核实信息。
+按信息缺口提交公开关键词、核验目的和结果数量，返回来源、摘要与检索状态。
+</div>
+</div>
+
+<div class="rounded-xl bg-orange-50 p-5">
+<div class="text-xl font-bold mb-3">有界调用</div>
+<div class="text-base leading-relaxed">
+首次推荐工具循环最多 5 轮；后续方案对话最多 4 轮。搜索另设最多 3 次请求、10 条去重来源及 30 秒等待预算。
+</div>
+</div>
+
+<div class="rounded-xl bg-purple-50 p-5">
+<div class="text-xl font-bold mb-3">后端资料处理</div>
+<div class="text-lg leading-relaxed">
+附件提取与片段检索由后端执行，再加入模型上下文，不作为任意文件访问工具开放。
 </div>
 </div>
 
 </div>
 
 <!--
-对应老师要求：3.5.3 智能体技术设计——工具调用。
-依据：code/core_engine/ai/workflows/pilot.py。
-工具实现：code/core_engine/ai/tools/profile.py、research.py。
-5轮指该推荐入口的模型工具循环，不是最多5次单独工具调用。
-不同工作流的工具配置与调用限制需分别说明。
+核心代码：
+code/core_engine/ai/tools/profile.py
+code/core_engine/ai/tools/research.py
+code/core_engine/ai/workflows/generation_output.py
+code/core_engine/ai/workflows/plan_dialogue.py
+code/backend/app/services/attachments.py
+
+搜索30秒预算仅针对搜索请求，不代表整个回复耗时。
+图片路径不假设视觉API支持同时调用工具。
 -->
 
 ---
@@ -630,43 +690,47 @@ layout: default
 
 # 3.2 Agent Memory Design
 
-记忆设计：数据库记录与显式方案复用
+记忆设计：动态历史、滚动摘要与跨方案记忆
 
 <div class="grid grid-cols-3 gap-5 mt-6">
 
 <div class="rounded-xl bg-blue-50 p-5">
-<div class="text-xl font-bold mb-3">工作流内上下文</div>
+<div class="text-xl font-bold mb-3">动态历史上下文</div>
 <div class="text-lg leading-relaxed">
-保留本次目标、工具调用与返回结果。一次调用结束后，不自动延续为长期聊天。
+组合近期消息、早期目标、最新纠正与相关原话。完整聊天仍保存在数据库，不固定只取最后几条。
 </div>
 </div>
 
 <div class="rounded-xl bg-teal-50 p-5">
-<div class="text-xl font-bold mb-3">持久化业务记录</div>
+<div class="text-xl font-bold mb-3">方案内滚动摘要</div>
 <div class="text-lg leading-relaxed">
-按账号保存任务与能力证据。每次生成重新读取当前数据，仅将已接受证据用于正式能力判断。
+利用原有模型回复更新目标、约束、进展与未解决问题摘要，不增加专门的摘要调用。
 </div>
 </div>
 
 <div class="rounded-xl bg-orange-50 p-5">
-<div class="text-xl font-bold mb-3">历史方案复用</div>
+<div class="text-xl font-bold mb-3">跨方案个人记忆</div>
 <div class="text-lg leading-relaxed">
-用户明确选择“作为生成参考”后，旧方案才加入新上下文；本次目标与约束优先。
+从用户本轮明确自述提取学习背景与偏好，支持同主题更新、临时条件到期、查看与遗忘。
 </div>
 </div>
 
 </div>
 
-<div class="mt-6 rounded-xl bg-purple-50 p-4 text-lg">
-上下文控制：采用有界摘要，传入模型的内容限制为 12000 字符；排程器独立读取完整固定安排。
+<div class="mt-5 rounded-xl bg-purple-50 p-4 text-base">
+历史部分默认 9000 字符，摘要最多 1800 字符；账号最多 12 条有效个人记忆。当前请求与实时任务状态优先。
 </div>
 
 <!--
-对应老师要求：3.5.3 智能体技术设计——记忆。
-依据：docs/algorithm/AGENT_MEMORY.md。
-数据库业务记录与上下文组装不等于向量检索或模型训练。
-撤回证据后，下次生成不再将其作为已接受证据纳入。
-12000字符是该文档记录的上下文上限，不是模型总上下文窗口。
+核心代码：
+code/backend/app/services/dialogue_history.py
+code/backend/app/services/long_term_memory.py
+code/backend/app/services/context.py
+
+9000字符只针对历史部分，不是整个模型请求或Token窗口。
+个人记忆更新需引用当前用户原话；附件不作为写入来源。
+遗忘停止后续使用相关记忆，不等于删除原始聊天、文件与正式任务。
+真实模型的提取和摘要质量仍需验收。
 -->
 
 ---
@@ -675,64 +739,124 @@ layout: default
 
 # 3.2 Guardrails & Human Confirmation
 
-护栏设计：输出校验、业务检查与人工确认
+护栏设计：隐私、输出、来源与写入控制
 
 <div class="grid grid-cols-2 gap-6 mt-6">
 
 <div class="rounded-xl bg-blue-50 p-5">
-<div class="text-xl font-bold mb-3">结构化输出校验</div>
-<div class="text-lg leading-relaxed">
-通过 JSON Schema 与 Pydantic 校验字段；校验失败时有限重试，截断输出单独报错。
+<div class="text-xl font-bold mb-3">输入与附件隐私</div>
+<div class="text-base leading-relaxed">
+检查输入、上下文与模型输出；对提取正文中的邮箱和常见大陆手机号脱敏，其他命中拒绝规则的内容停止处理。
 </div>
 </div>
 
 <div class="rounded-xl bg-teal-50 p-5">
-<div class="text-xl font-bold mb-3">时间与任务检查</div>
-<div class="text-lg leading-relaxed">
-检查任务关联、依赖与时间冲突；无法全部安排时，说明限制或调整候选范围。
+<div class="text-xl font-bold mb-3">结构与引用校验</div>
+<div class="text-base leading-relaxed">
+Schema 校验字段与类型，拒绝不存在的资料引用编号；引用来源由服务端提供，不允许模型编造文件与页码。
 </div>
 </div>
 
 <div class="rounded-xl bg-orange-50 p-5">
-<div class="text-xl font-bold mb-3">人工确认与数据归属</div>
-<div class="text-lg leading-relaxed">
-候选方案经用户确认后应用；记录访问检查账号归属，能力证据由用户核对接受。
+<div class="text-xl font-bold mb-3">个人成果归属</div>
+<div class="text-base leading-relaxed">
+上传论文不等于完成作者实验。附件内容与用户自身过程分开，需补充个人经历后再核对成长证据。
 </div>
 </div>
 
 <div class="rounded-xl bg-purple-50 p-5">
-<div class="text-xl font-bold mb-3">来源与异常提示</div>
-<div class="text-lg leading-relaxed">
-标明检索状态及离线模式；错误分类展示，日志保留脱敏诊断信息。
+<div class="text-xl font-bold mb-3">确认与状态检查</div>
+<div class="text-base leading-relaxed">
+按账号校验数据归属；用户确认调整前重新核对任务与证据，状态变化时拒绝应用旧建议。
 </div>
 </div>
 
+</div>
+
+<div class="mt-4 text-sm text-gray-600">
+规则检查不能保证识别全部隐私信息；图片和扫描内容无法可靠脱敏，引用编号有效也不等于结论准确。
 </div>
 
 <!--
-对应老师要求：3.5.3 智能体技术设计——护栏。
-依据：pilot.py、docs/software/AGENT_ERRORS.md、
-docs/algorithm/AGENT_MEMORY.md、TASK_DECOMPOSITION_TRIAL.md。
-这些措施降低错误风险，不保证模型结论正确。
-结构化校验不能证明事实准确或学习方法有效。
+核心代码：
+code/backend/app/services/ai_safety.py
+code/backend/app/services/material_privacy.py
+code/backend/app/services/material_findings.py
+code/backend/app/services/material_provenance.py
+code/backend/app/services/dialogue_decisions.py
+code/backend/app/schemas/
+
+脱敏对象是提取正文和供分析的文件名，不是原始PDF二进制文件。
+原始文件保留在有账号归属校验的附件区。
 -->
 
 ---
 layout: default
 ---
 
-# 3.2 Knowledge & Memory Integration
+# 3.2 Knowledge & Material Retrieval
 
-专业知识、外部检索与用户记忆如何协作
+专业知识与用户资料库：关键词检索增强生成
+
+<div class="grid grid-cols-2 gap-6 mt-5">
+
+<div class="rounded-xl bg-blue-50 p-5">
+<div class="text-xl font-bold mb-3">领域 Skill</div>
+<div class="text-lg leading-relaxed">
+任务拆解、时间管理、英语备考、科研成长与证据提取文档提供方法指导，按请求选择加载。
+</div>
+</div>
+
+<div class="rounded-xl bg-teal-50 p-5">
+<div class="text-xl font-bold mb-3">用户私有资料库</div>
+<div class="text-lg leading-relaxed">
+提取并脱敏附件正文，分段保存，保留来源文件、段落及 PDF 页码；按账号隔离。
+</div>
+</div>
+
+</div>
+
+<div class="mt-6 text-lg leading-loose">
+上传资料 → 正文提取与脱敏 → 分段保存<br>
+提出问题 → 关键词排名片段 → 携带引用生成 → 引用编号校验
+</div>
+
+<div class="mt-4 rounded-xl bg-orange-50 p-4 text-base">
+当前是关键词 RAG 基线；仅检索本次选择或同对话绑定的附件，尚无向量索引或知识图谱推理。
+</div>
+
+<!--
+核心代码：
+code/core_engine/ai/skills/__init__.py
+code/core_engine/ai/skills/*/SKILL.md
+code/backend/app/services/material_documents.py
+code/backend/app/repositories/material_documents.py
+code/backend/app/services/material_retrieval.py
+code/backend/app/services/material_provenance.py
+
+每段最多1200字符，每份最多选择6个片段，并受上下文字数预算限制。
+检索采用词项频次、逆文档频率与长度归一化，不应直接称为向量检索。
+未命中、概览和历史前部摘录分别标记，不伪称完成全文检索。
+系统化专业知识库与真实模型检索问答效果仍待进一步完善和验收。
+-->
+
+---
+layout: default
+---
+
+# 3.2 Context Integration & User Collaboration
+
+知识、检索与记忆协作：用户保留最终控制
 
 <div class="flex justify-center">
 
-```mermaid {scale: 0.85}
+```mermaid {scale: 0.75}
 flowchart LR
-    SKILL["领域 Skill"] --> CONTEXT["请求上下文"]
-    MEMORY["用户记忆"] --> CONTEXT
-    SEARCH["按需联网检索"] --> CONTEXT
-    CONTEXT --> OUTPUT["候选建议"]
+    K["Skill 与资料片段"] --> C["本轮上下文"]
+    M["历史与个人记忆"] --> C
+    S["按需外部搜索"] --> C
+    T["实时任务与证据"] --> C
+    C --> R["回答与候选调整"]
 ```
 
 </div>
@@ -740,33 +864,33 @@ flowchart LR
 <div class="grid grid-cols-2 gap-6 mt-4">
 
 <div class="rounded-xl bg-blue-50 p-4">
-<div class="text-xl font-bold mb-2">当前实现</div>
-<div class="text-lg leading-relaxed">
-Skill 提供专业方法，记忆提供任务与已接受证据，检索补充外部信息，共同支持候选生成。
+<div class="text-xl font-bold mb-2">信息各司其职</div>
+<div class="text-base leading-relaxed">
+Skill 提供方法，资料片段提供材料依据，记忆保持连续性，外部搜索核实新信息；实时状态防止沿用过期安排。
 </div>
 </div>
 
-<div class="rounded-xl bg-orange-50 p-4">
-<div class="text-xl font-bold mb-2">实现边界</div>
-<div class="text-lg leading-relaxed">
-领域知识由 Skill 文档组织；联网检索按需触发，尚未实现向量知识库 RAG 或知识图谱推理。
+<div class="rounded-xl bg-teal-50 p-4">
+<div class="text-xl font-bold mb-2">用户反馈形成下一轮</div>
+<div class="text-base leading-relaxed">
+用户补充约束、纠正记忆或调整方案；系统生成预览，确认时重新校验，再更新正式任务。
 </div>
 </div>
 
 </div>
 
 <!--
-对应老师要求：3.5.3 专业知识库、检索与记忆协作。
-来源：
-code/core_engine/ai/skills/__init__.py
-docs/software/DEMAND_DRIVEN_SEARCH.md
-docs/algorithm/AGENT_MEMORY.md
+核心代码：
+code/backend/app/services/agent_generation.py
+code/backend/app/services/plan_dialogue.py
+code/core_engine/ai/workflows/plan_dialogue.py
+code/backend/app/services/dialogue_decisions.py
+code/backend/app/services/long_term_memory.py
 
-图示为信息协作关系，不表示固定调用顺序。
-历史方案需用户明确选作参考后才纳入上下文。
-Skill 文档不等同于向量知识库，数据库关联不等同于知识图谱。
+图示为信息关系，不表示每轮必须调用所有来源。
+用户可通过对话查看或遗忘个人记忆。
+记忆和资料更新不会自动在后台改写正式日程。
 -->
-
 ---
 layout: default
 ---
@@ -801,10 +925,6 @@ layout: default
 </div>
 </div>
 
-</div>
-
-<div class="mt-6 rounded-xl bg-orange-50 p-4 text-lg">
-验证边界：已有单模型联调与合成英文课表测试；复杂中文课表及多模型效果对比尚未完成。
 </div>
 
 <!--
