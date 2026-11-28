@@ -579,170 +579,83 @@ layout: default
 layout: default
 ---
 
-# 3.1 Agent Task Orchestration
+<div style="position:absolute;inset:26px 32px;">
 
-<p class="flow-subtitle">智能体任务编排：总体路由与推荐处理流程</p>
+<h1 style="margin:0;font-size:30px;line-height:1.2;">3.1 Agent Task Orchestration</h1>
+<p style="margin:4px 0 8px;font-size:15px;line-height:1.5;color:#888;">智能体任务编排：总体路由与推荐处理流程</p>
 
-<div class="flow-grid">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" style="display:block;width:100%;height:340px;" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<defs><marker id="task31-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#666"/></marker></defs>
+<text x="145" y="17" text-anchor="middle" fill="#555" font-size="15" font-weight="600"><tspan x="145" dy="0">任务路由</tspan></text>
+<text x="450" y="17" text-anchor="middle" fill="#555" font-size="15" font-weight="600"><tspan x="450" dy="0">推荐流程①：候选生成</tspan></text>
+<text x="755" y="17" text-anchor="middle" fill="#555" font-size="15" font-weight="600"><tspan x="755" dy="0">推荐流程②：审查与试排</tspan></text>
+<rect x="95" y="36" width="100" height="32" rx="0" fill="#f0eaff" stroke="#a78bfa" />
+<text x="145" y="57" text-anchor="middle" fill="#333" font-size="14" font-weight="400"><tspan x="145" dy="0">用户输入</tspan></text>
+<polygon points="145,84 198,118 145,152 92,118" fill="#f0eaff" stroke="#a78bfa"/>
+<text x="145" y="123" text-anchor="middle" fill="#333" font-size="14" font-weight="400"><tspan x="145" dy="0">任务路由</tspan></text>
+<path d="M145 68 V84" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<rect x="8" y="183" width="80" height="44" rx="0" fill="#f0eaff" stroke="#a78bfa" />
+<text x="48" y="201" text-anchor="middle" fill="#333" font-size="13" font-weight="400"><tspan x="48" dy="0">日程任务</tspan><tspan x="48" dy="19">解析</tspan></text>
+<rect x="105" y="183" width="80" height="44" rx="0" fill="#f0eaff" stroke="#a78bfa" />
+<text x="145" y="201" text-anchor="middle" fill="#333" font-size="13" font-weight="400"><tspan x="145" dy="0">候选证据</tspan><tspan x="145" dy="19">提取</tspan></text>
+<rect x="202" y="183" width="80" height="44" rx="0" fill="#f0eaff" stroke="#a78bfa" />
+<text x="242" y="201" text-anchor="middle" fill="#333" font-size="13" font-weight="400"><tspan x="242" dy="0">方案推荐</tspan><tspan x="242" dy="19">生成</tspan></text>
+<path d="M145 152 V166 H48 V183" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<path d="M145 152 V183" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<path d="M145 152 V166 H242 V183" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<rect x="75" y="279" width="140" height="34" rx="0" fill="#f0eaff" stroke="#a78bfa" />
+<text x="145" y="301" text-anchor="middle" fill="#333" font-size="14" font-weight="400"><tspan x="145" dy="0">候选结果与核对</tspan></text>
+<path d="M48 227 V254 H145 V279" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<path d="M145 227 V279" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<path d="M242 227 V254 H145 V279" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<rect x="345" y="36" width="210" height="44" rx="8" fill="#e8f3ff" stroke="#cbd5e1" />
+<text x="450" y="54" text-anchor="middle" fill="#245493" font-size="14" font-weight="400"><tspan x="450" dy="0">读取本轮目标</tspan><tspan x="450" dy="19">与用户上下文</tspan></text>
+<rect x="345" y="99" width="210" height="44" rx="8" fill="#e8f3ff" stroke="#cbd5e1" />
+<text x="450" y="117" text-anchor="middle" fill="#245493" font-size="14" font-weight="400"><tspan x="450" dy="0">计算时间预算</tspan><tspan x="450" dy="19">与已有任务占用</tspan></text>
+<rect x="345" y="162" width="210" height="54" rx="8" fill="#e8f3ff" stroke="#cbd5e1" />
+<text x="450" y="183" text-anchor="middle" fill="#245493" font-size="13" font-weight="400"><tspan x="450" dy="0">模型生成候选</tspan><tspan x="450" dy="19">按需调用 profile、联网搜索</tspan></text>
+<rect x="345" y="237" width="210" height="46" rx="8" fill="#e8f3ff" stroke="#cbd5e1" />
+<text x="450" y="256" text-anchor="middle" fill="#245493" font-size="14" font-weight="400"><tspan x="450" dy="0">结构化校验</tspan><tspan x="450" dy="19">失败时最多修复一次</tspan></text>
+<path d="M450 80 V99" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<path d="M450 143 V162" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<path d="M450 216 V237" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<text x="450" y="314" text-anchor="middle" fill="#777" font-size="12" font-weight="400"><tspan x="450" dy="0">校验通过后进入右侧流程② →</tspan></text>
+<rect x="650" y="36" width="210" height="38" rx="8" fill="#e8f3ff" stroke="#cbd5e1" />
+<text x="755" y="51" text-anchor="middle" fill="#245493" font-size="13" font-weight="400"><tspan x="755" dy="0">检查任务粒度</tspan><tspan x="755" dy="19">材料与依赖</tspan></text>
+<rect x="650" y="89" width="210" height="38" rx="8" fill="#e8f3ff" stroke="#cbd5e1" />
+<text x="755" y="104" text-anchor="middle" fill="#245493" font-size="13" font-weight="400"><tspan x="755" dy="0">按预算、空档</tspan><tspan x="755" dy="19">及依赖顺序试排</tspan></text>
+<rect x="650" y="142" width="210" height="48" rx="8" fill="#f5f9ff" stroke="#b8cde5" stroke-dasharray="4 3"/>
+<text x="755" y="161" text-anchor="middle" fill="#245493" font-size="13" font-weight="400"><tspan x="755" dy="0">存在未排下任务</tspan><tspan x="755" dy="19">且仍有可用预算？</tspan></text>
+<rect x="650" y="222" width="210" height="42" rx="8" fill="#e8f3ff" stroke="#cbd5e1" />
+<text x="755" y="239" text-anchor="middle" fill="#245493" font-size="13" font-weight="400"><tspan x="755" dy="0">调整一次任务范围</tspan><tspan x="755" dy="19">重新试排</tspan></text>
+<rect x="650" y="286" width="210" height="32" rx="8" fill="#e8f3ff" stroke="#cbd5e1" />
+<text x="755" y="307" text-anchor="middle" fill="#245493" font-size="13" font-weight="400"><tspan x="755" dy="0">返回候选与排期说明</tspan></text>
+<path d="M755 74 V89" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<path d="M755 127 V142" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<path d="M755 190 V222" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<text x="769" y="211" text-anchor="middle" fill="#555" font-size="12" font-weight="400"><tspan x="769" dy="0">是</tspan></text>
+<path d="M860 166 H883 V302 H860" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+<text x="882" y="235" text-anchor="middle" fill="#555" font-size="12" font-weight="400"><tspan x="882" dy="0">否</tspan></text>
+<path d="M755 264 V286" fill="none" stroke="#666" stroke-width="1.3" marker-end="url(#task31-arrow)"/>
+</svg>
 
-<section>
-<h2>任务路由</h2>
-
-<div class="flow-diagram">
-
-```mermaid {scale: 0.85}
-%%{init: {"flowchart": {"nodeSpacing": 10, "rankSpacing": 22, "padding": 6}, "themeVariables": {"fontSize": "15px"}}}%%
-flowchart TB
-    A["用户输入"] --> B{"任务路由"}
-    B --> C["日程任务<br/>解析"]
-    B --> D["候选证据<br/>提取"]
-    B --> E["方案推荐<br/>生成"]
-    C --> F["候选结果与核对"]
-    D --> F
-    E --> F
-
-    classDef normal fill:#f0eaff,stroke:#a78bfa,color:#333;
-    class A,B,C,D,E,F normal;
-```
-
-</div>
-</section>
-
-<section>
-<h2>推荐流程①：候选生成</h2>
-
-<div class="flow-diagram">
-
-```mermaid {scale: 0.9}
-%%{init: {"flowchart": {"nodeSpacing": 10, "rankSpacing": 18, "padding": 7}, "themeVariables": {"fontSize": "16px"}}}%%
-flowchart TB
-    A("读取本轮目标<br/>与用户上下文")
-    B("计算时间预算<br/>与已有任务占用")
-    C("模型生成候选<br/>按需调用 profile、联网搜索")
-    D("结构化校验<br/>失败时最多修复一次")
-
-    A --> B --> C --> D
-
-    classDef normal fill:#e8f3ff,stroke:#cbd5e1,color:#245493;
-    class A,B,C,D normal;
-```
-
-</div>
-
-<p class="flow-continuation">校验通过后，进入右侧流程② →</p>
-</section>
-
-<section>
-<h2>推荐流程②：审查与试排</h2>
-
-<div class="flow-diagram">
-
-```mermaid {scale: 0.85}
-%%{init: {"flowchart": {"nodeSpacing": 8, "rankSpacing": 12, "padding": 6}, "themeVariables": {"fontSize": "16px"}}}%%
-flowchart TB
-    E("检查任务粒度<br/>材料与依赖")
-    F("按预算、空档<br/>及依赖顺序试排")
-    G("存在未排下任务<br/>且仍有可用预算？")
-    H("调整一次任务范围<br/>重新试排")
-    I("返回候选与排期说明")
-
-    E --> F --> G
-    G -->|是| H
-    G -->|否| I
-    H --> I
-
-    classDef normal fill:#e8f3ff,stroke:#cbd5e1,color:#245493;
-    classDef condition fill:#f5f9ff,stroke:#b8cde5,stroke-dasharray:4 3,color:#245493;
-    class E,F,H,I normal;
-    class G condition;
-```
-
-</div>
-</section>
-
+<div style="margin-top:6px;padding-top:6px;border-top:1px solid #e5e7eb;font-size:13px;line-height:1.5;">
+<p style="margin:2px 0;"><strong>编排方式：</strong>LangGraph 状态图组织流程；支持指定类型，自动模式按关键词分流。</p>
+<p style="margin:2px 0;"><strong>职责边界：</strong>模型生成候选；业务逻辑执行排程检查，并在用户确认后应用与保存。</p>
 </div>
 
-<div class="flow-notes">
-<p><strong>编排方式：</strong>LangGraph 状态图组织流程；支持指定类型，自动模式按关键词分流。</p>
-<p><strong>职责边界：</strong>模型生成候选；业务逻辑执行排程检查，并在用户确认后应用与保存。</p>
 </div>
-
-<style scoped>
-h1 {
-  font-size: 30px;
-  line-height: 1.2;
-  margin-bottom: 4px;
-}
-
-.flow-subtitle {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.5;
-  color: #888;
-}
-
-.flow-grid {
-  display: grid;
-  grid-template-columns: 0.95fr 1fr 1.05fr;
-  gap: 14px;
-  margin-top: 12px;
-  min-height: 310px;
-}
-
-.flow-grid section {
-  min-width: 0;
-}
-
-.flow-grid h2 {
-  margin: 0 0 8px;
-  text-align: center;
-  font-size: 15px;
-  line-height: 1.4;
-  font-weight: 600;
-  color: #555;
-}
-
-.flow-diagram {
-  display: flex;
-  justify-content: center;
-}
-
-.flow-continuation {
-  margin: 4px 0 0;
-  text-align: center;
-  font-size: 12px;
-  color: #777;
-}
-
-.flow-notes {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #e5e7eb;
-}
-
-.flow-notes p {
-  margin: 3px 0;
-  font-size: 13px;
-  line-height: 1.5;
-}
-</style>
 
 <!--
-任务路由：
-code/core_engine/ai/workflows/pilot.py
-
-推荐流程：
-code/core_engine/ai/workflows/candidate_generation.py
-code/core_engine/ai/workflows/generation_output.py
-code/core_engine/ai/workflows/task_review.py
-code/core_engine/ai/workflows/generation_planning.py
-
-排期：
-code/backend/app/services/scheduling_engine.py
-
-范围修订可行时采用新方案，否则保留首次试排结果。
-结构化修复与任务范围调整各自有次数限制。
+本页使用固定 SVG 画布绘制流程，避免 Mermaid 原始尺寸撑开排版。
+任务路由：code/core_engine/ai/workflows/pilot.py
+候选生成和结构校验：code/core_engine/ai/workflows/candidate_generation.py、generation_output.py
+审查与试排：code/core_engine/ai/workflows/task_review.py、generation_planning.py
+排期：code/backend/app/services/scheduling_engine.py
+范围调整可行时采用新方案，否则保留首次试排结果并说明限制。
 -->
+
+
 ---
 layout: default
 ---
