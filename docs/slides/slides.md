@@ -1339,12 +1339,17 @@ layout: default
 | 1:00–1:30 | 核对并采纳部分任务 | 用户确认后进入正式计划 |
 | 1:30–2:00 | 展示任务记录与成长报告 | 已接受证据及其来源 |
 
-</div>
-
 <div class="mt-6 rounded-xl bg-blue-50 p-5 text-xl">
-演示入口：http://139.224.33.252:8000
+演示入口：
+<a
+  href="http://139.224.33.252:8000/"
+  target="_blank"
+  rel="noopener noreferrer"
+  class="text-blue-600 underline"
+>
+打开 StudyPilot 在线演示 ↗
+</a>
 </div>
-
 <!--
 对应老师要求：第二部分，展示作品功能2分钟。
 这是演示计划，需实际彩排后调整时间。
