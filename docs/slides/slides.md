@@ -555,7 +555,7 @@ layout: default
 
 <div class="mt-3 flex justify-center">
 <img
-  src="/images/team%20contributions.png"
+  src="/images/team-contributions.png"
   alt="GitHub 五位成员提交统计"
   class="w-full h-80 object-contain"
 />
