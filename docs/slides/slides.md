@@ -69,7 +69,7 @@ layout: default
 <section class="outline-card teal">
 <h2>06 · 演示与交流</h2>
 <p>6.1 功能演示</p>
-<p>6.2 参考文献与开源来源</p>
+<p>6.2 参考文献</p>
 <p>6.3 总结与问答</p>
 </section>
 
@@ -152,76 +152,178 @@ layout: default
 layout: default
 ---
 
-# 1.1 User Acquisition & Team Strengths
+<div class="team-page">
 
-用户获取策略与团队优势
+<header>
+<h1>1.1 User Acquisition & Team Strengths</h1>
+<p>用户获取策略与团队职责</p>
+</header>
 
-<div class="mt-8 grid grid-cols-2 gap-8">
+<section class="acquisition">
+<h2>用户获取策略（计划）</h2>
+<ul>
+<li><strong>首批试用：</strong>邀请身边有课程、科研或竞赛规划需求的同学体验。</li>
+<li><strong>场景推广：</strong>通过班级、实验室与竞赛小组分享使用案例。</li>
+<li><strong>反馈迭代：</strong>收集计划采纳情况与使用困难，改进核心流程。</li>
+</ul>
+</section>
 
-<div class="rounded-xl bg-blue-50 p-6">
+<section class="team-section">
+<h2>团队职责</h2>
 
-### 用户获取策略（计划）
+<table class="roles-table">
+<colgroup>
+<col style="width:5%">
+<col style="width:11%">
+<col style="width:20%">
+<col style="width:33%">
+<col style="width:31%">
+</colgroup>
 
-- **首批试用**：邀请身边有课程、科研或竞赛规划需求的同学体验
-- **场景推广**：通过班级、实验室与竞赛小组分享使用案例
-- **反馈迭代**：收集计划采纳情况与使用困难，改进核心流程
+<thead>
+<tr>
+<th>序号</th>
+<th>成员</th>
+<th>角色</th>
+<th>主要职责</th>
+<th>主要产出</th>
+</tr>
+</thead>
 
+<tbody>
+<tr>
+<td>1</td>
+<td>郭赵仁欣</td>
+<td>产品负责人</td>
+<td>愿景、需求优先级、里程碑与沟通</td>
+<td>需求文档、路线图</td>
+</tr>
+
+<tr>
+<td>2</td>
+<td>王子欣</td>
+<td>AI 与数据负责人</td>
+<td>对话策略、任务分类、能力评估</td>
+<td>模型方案、评测集、指标规则</td>
+</tr>
+
+<tr>
+<td>3</td>
+<td>戈冬妮</td>
+<td>后端负责人</td>
+<td>任务、日程、能力数据与接口</td>
+<td>服务端代码、数据模型、接口文档</td>
+</tr>
+
+<tr>
+<td>4</td>
+<td>郑佳贝</td>
+<td>前端与体验负责人</td>
+<td>交互、可视化与前端实现</td>
+<td>设计稿、前端代码、组件规范</td>
+</tr>
+
+<tr>
+<td>5</td>
+<td>赵思睿</td>
+<td>测试与运营负责人</td>
+<td>测试、用户招募、反馈与发布</td>
+<td>测试报告、用户指南、运营复盘</td>
+</tr>
+</tbody>
+</table>
+
+</section>
 </div>
 
-<div class="rounded-xl bg-teal-50 p-4">
-  <div class="text-xl font-bold mb-3">团队职责</div>
+<style scoped>
+.team-page {
+  position: absolute;
+  inset: 24px 30px;
+  display: grid;
+  grid-template-rows: 58px 124px minmax(0, 1fr);
+  gap: 10px;
+}
 
-  <div style="display:grid;gap:7px;font-size:12px;line-height:1.4;">
+.team-page header h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.2;
+}
 
-    <div>
-      <div style="font-size:14px;font-weight:700;">
-        郭赵仁欣｜产品负责人
-      </div>
-      <div>职责：愿景、需求优先级、里程碑与沟通</div>
-      <div>产出：需求文档、路线图</div>
-    </div>
+.team-page header p {
+  margin: 5px 0 0;
+  font-size: 15px;
+  color: #888;
+}
 
-    <div>
-      <div style="font-size:14px;font-weight:700;">
-        王子欣｜AI 与数据负责人
-      </div>
-      <div>职责：对话策略、任务分类、能力评估</div>
-      <div>产出：模型方案、评测集、指标规则</div>
-    </div>
+.acquisition {
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: #eff6ff;
+}
 
-    <div>
-      <div style="font-size:14px;font-weight:700;">
-        戈冬妮｜后端负责人
-      </div>
-      <div>职责：任务、日程、能力数据与接口</div>
-      <div>产出：服务端代码、数据模型、接口文档</div>
-    </div>
+.acquisition h2,
+.team-section h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+}
 
-    <div>
-      <div style="font-size:14px;font-weight:700;">
-        郑佳贝｜前端与体验负责人
-      </div>
-      <div>职责：交互、可视化与前端实现</div>
-      <div>产出：设计稿、前端代码、组件规范</div>
-    </div>
+.acquisition ul {
+  margin: 0;
+  padding-left: 20px;
+  list-style-type: square;
+}
 
-    <div>
-      <div style="font-size:14px;font-weight:700;">
-        赵思睿｜测试与运营负责人
-      </div>
-      <div>职责：测试、用户招募、反馈与发布</div>
-      <div>产出：测试报告、用户指南、运营复盘</div>
-    </div>
+.acquisition li {
+  margin: 2px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
 
-  </div>
-</div>
+.team-section {
+  min-height: 0;
+}
 
-</div>
+.roles-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.roles-table th,
+.roles-table td {
+  padding: 9px 7px;
+  border: 1px solid #d1d5db;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.roles-table th {
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  background: #fff;
+}
+
+.roles-table td:nth-child(1),
+.roles-table td:nth-child(2) {
+  text-align: center;
+}
+
+.roles-table tbody tr:nth-child(even) {
+  background: #f5f7f9;
+}
+</style>
 
 <!--
-对应老师要求：1.1.4 如何获得用户、1.1.5 团队优势。
-用户获取策略为拟议方案，不代表已经开展推广或获得用户。
-团队优势在确认五位成员的实际情况后补充。
+用户获取策略为计划，不代表已完成推广或用户招募。
+表格展示团队职责分工及对应产出。
 -->
 
 ---
@@ -1261,118 +1363,6 @@ layout: default
   line-height: 1.5;
 }
 </style>
----
-layout: default
----
-
-<div class="quality-page">
-
-<header>
-<h1>5.1 Quality Check Evidence</h1>
-<p>代码质量检查：格式规范与静态分析</p>
-</header>
-
-<div class="quality-images">
-
-<section class="quality-figure">
-<h2>Prettier 格式检查</h2>
-<img
-  src="/images/屏幕截图 2026-11-21 151223.png"
-  alt="GitHub Actions 中的 Prettier 格式检查记录"
-/>
-</section>
-
-<section class="quality-figure">
-<h2>SonarQube 静态检查</h2>
-<img
-  src="/images/quality-check.png"
-  alt="VS Code 中的 SonarQube 代码问题提示"
-/>
-</section>
-
-</div>
-
-<div class="quality-tools">
-<h3>检查工具</h3>
-<p>
-<strong>Prettier：</strong>通过 GitHub Actions 检查代码格式。
-<strong>SonarQube：</strong>通过 VS Code 插件检查代码，提示重复字符串等规范与可维护性问题。
-</p>
-</div>
-
-</div>
-
-<style scoped>
-.quality-page {
-  position: absolute;
-  inset: 26px 32px;
-  display: grid;
-  grid-template-rows: 60px minmax(0, 1fr) 84px;
-  gap: 10px;
-}
-
-.quality-page header h1 {
-  margin: 0;
-  font-size: 30px;
-  line-height: 1.2;
-}
-
-.quality-page header p {
-  margin: 5px 0 0;
-  font-size: 16px;
-  color: #888;
-}
-
-.quality-images {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
-  min-height: 0;
-}
-
-.quality-figure {
-  display: grid;
-  grid-template-rows: 22px minmax(0, 1fr);
-  gap: 6px;
-  min-width: 0;
-  min-height: 0;
-}
-
-.quality-figure h2 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  text-align: center;
-  color: #555;
-}
-
-.quality-figure img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
-}
-
-.quality-tools {
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: #eff6ff;
-}
-
-.quality-tools h3 {
-  margin: 0 0 4px;
-  font-size: 18px;
-  line-height: 1.2;
-  font-weight: 700;
-}
-
-.quality-tools p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-}
-</style>
 
 
 ---
@@ -1461,38 +1451,114 @@ layout: default
 不将普通任务完成直接表述为能力提升。
 -->
 
-
 ---
 layout: default
 ---
 
-# 6.2 References & Open Source
+# 6.2 References
 
-参考文献、开源组件与项目依据
+参考文献与设计依据
 
-<div class="mt-3 text-sm">
+<div class="references-table">
 
-| 来源 | 在本项目中的用途 |
-| --- | --- |
-| [StudyPilot 项目仓库](https://github.com/xddb4/agent-practice-demo/tree/develop) | 实现代码、设计文档、联调与问题记录 |
-| [LangGraph](https://github.com/langchain-ai/langgraph) | 智能体状态图与工作流编排 |
-| [FastAPI](https://github.com/fastapi/fastapi) | 后端接口框架 |
-| [React](https://github.com/facebook/react) | 前端应用外层与组件化 |
-| [TDAG](https://arxiv.org/abs/2402.10178) | 任务拆分试验参考：结果驱动的更新思路 |
-| [MegaAgent](https://aclanthology.org/2025.findings-acl.259/) | 任务拆分试验参考：分层拆分与监控思路 |
+<table>
+<colgroup>
+<col style="width:6%">
+<col style="width:70%">
+<col style="width:24%">
+</colgroup>
+
+<thead>
+<tr>
+<th>序号</th>
+<th>参考文献</th>
+<th>参考主题</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+<td>1</td>
+<td>
+<strong>Flow: Modularized Agentic Workflow Automation</strong><br>
+Boye Niu et al.，2025，arXiv:2501.07834v2。
+</td>
+<td>工作流模块化、任务依赖与动态调整</td>
+</tr>
+
+<tr>
+<td>2</td>
+<td>
+<strong>Agenda: An Efficient Parallel Working Framework for Large Language Model-based Multi-agent Systems</strong><br>
+提供的匿名稿。
+</td>
+<td>多智能体协作、任务调度与并行执行</td>
+</tr>
+
+<tr>
+<td>3</td>
+<td>
+<strong>人工智能时代本科生科研素养培养模式及实践：以计算机系统与处理器芯片方向为例</strong><br>
+张科、杨晓春、张锦，提供稿。
+</td>
+<td>科研素养培养、项目实践与人机协同</td>
+</tr>
+
+<tr>
+<td>4</td>
+<td>
+<strong>A Case Study on Student Learning Behaviors in “Computer Organization and Design”: From the Perspective of Enhancing Research Literacy</strong><br>
+Xiaochun Yang et al.，ACM-TURC，2026。
+</td>
+<td>学习行为分析、过程记录与科研素养</td>
+</tr>
+</tbody>
+</table>
 
 </div>
 
-<div class="mt-2 rounded-xl bg-blue-50 p-3 text-sm">
-论文思路用于设计参考；项目仍采用既有 LangGraph 工作流，不代表完整复现论文方法。
-</div>
+<style scoped>
+h1 {
+  margin-bottom: 6px;
+  font-size: 32px;
+}
 
-<!--
-依据：README.md、docs/algorithm/TASK_DECOMPOSITION_TRIAL.md。
-后续补齐 README 所列两篇科研素养论文的作者、正式题名、
-发表信息与可访问来源；不根据文件名推测完整书目信息。
-本页列出主要来源，具体实现依据同时保留在相应页面备注中。
--->
+.references-table {
+  margin-top: 16px;
+}
+
+.references-table table {
+  width: 100%;
+  margin: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.references-table th,
+.references-table td {
+  padding: 11px 9px;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.references-table th {
+  font-weight: 700;
+  text-align: left;
+  background: #f8fafc;
+}
+
+.references-table th:first-child,
+.references-table td:first-child {
+  text-align: center;
+}
+
+.references-table strong {
+  font-weight: 600;
+}
+</style>
 
 ---
 layout: default
