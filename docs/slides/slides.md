@@ -63,8 +63,7 @@ layout: default
 <section class="outline-card blue">
 <h2>05 · 质量与代码统计</h2>
 <p>5.1 质量控制与检查证据</p>
-<p>5.2 Python 代码质量</p>
-<p>5.3 代码规模与 AI 辅助说明</p>
+<p>5.2 代码规模与统计结果</p>
 </section>
 
 <section class="outline-card teal">
@@ -104,23 +103,6 @@ layout: default
 .orange { background: #fff7ed; }
 </style>
 
-
----
-layout: default
----
-
-# Product Design
-
-01 · 产品设计
-
-<div class="mt-10 rounded-xl bg-blue-50 p-8">
-<div class="text-2xl font-bold mb-6">本部分目录</div>
-<div class="text-xl leading-loose">
-1.1 使命、目标用户与差异化<br>
-1.2 产品定义与用户故事<br>
-1.3 设计原则与用户体验
-</div>
-</div>
 
 ---
 layout: default
@@ -188,9 +170,12 @@ layout: default
 
 <div class="rounded-xl bg-teal-50 p-6">
 
-### 团队优势
-
-待补充五位成员的专业背景、职责与协作优势。
+### 团队职责
+戈东妮：
+郑佳贝：
+王子欣：
+赵思睿：
+郭赵仁欣：
 
 </div>
 
@@ -387,22 +372,6 @@ layout: default
 讲解建议：约20秒，重点说明候选方案确认和来源提示。
 后续结合实际界面截图展示这些设计。
 -->
----
-layout: default
----
-
-# Engineering & Collaboration
-
-02 · 工程实现与协作
-
-<div class="mt-10 rounded-xl bg-teal-50 p-8">
-<div class="text-2xl font-bold mb-6">本部分目录</div>
-<div class="text-xl leading-loose">
-2.1 技术选型与版本<br>
-2.2 仓库协作与团队贡献<br>
-2.3 工程问题与系统架构
-</div>
-</div>
 
 ---
 layout: default
@@ -426,41 +395,15 @@ layout: default
 
 </div>
 
+<div class="mt-2 rounded-xl bg-blue-50 p-3 text-sm">
+后端与数据库版本来自本机容器查询；前端版本来自本地锁定文件。详细说明已补入 README。
+</div>
+
 <!--
 对应老师要求：3.2 技术、版本与选型原因。
 本机环境查询日期：2026-11-21。
 React 与 Vite 为本地 package-lock.json 锁定版本。
 前端当前由 React 外层与工作台脚本共同运行。
--->
----
-layout: default
----
-
-# 2.2 Repository & Collaboration
-
-代码仓库与协作流程
-
-<div class="mt-8 rounded-xl bg-blue-50 p-6">
-
-### 项目仓库
-
-https://github.com/xddb4/agent-practice-demo
-
-项目内容以 develop 分支为核对依据。
-
-</div>
-
-<div class="mt-6 rounded-xl bg-teal-50 p-6">
-
-### 协作流程约定
-
-从 develop 创建开发分支 → 功能开发与验证 → 提交 Pull Request → 合回 develop → 发布前核对 main
-
-</div>
-
-<!--
-对应老师要求：3.3 代码仓库链接与团队协作。
-流程依据 README 约定，后续补充实际 PR 或提交历史截图。
 -->
 
 ---
@@ -471,17 +414,19 @@ layout: default
 
 五人贡献记录与提交统计
 
-<div class="mt-8 h-64 rounded-xl border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-500">
-
-待插入：五位成员的提交次数统计图或 GitHub 贡献截图
-
+<div class="mt-3 flex justify-center">
+<img
+  src="/images/team%20contributions.png"
+  alt="GitHub 五位成员提交统计"
+  class="w-full h-80 object-contain"
+/>
 </div>
 
-<div class="mt-6 text-lg">
-
-成员姓名、GitHub 账号与主要职责：最后统一补充。
-
+<div class="mt-3 text-sm text-gray-600">
+来源：GitHub Contributors。提交次数用于展示协作记录，不直接等同于工作量或贡献质量。
 </div>
+
+[https://github.com/xddb4/agent-practice-demo](https://github.com/xddb4/agent-practice-demo)
 
 <!--
 对应老师要求：3.3 每个人提交次数截图。
@@ -503,7 +448,7 @@ layout: default
 | --- | --- | --- | --- |
 | 测试与集成 | SVG 素材校验误报 | Windows / Linux 换行字节不同，原始摘要不一致 | 统一 SVG 换行后校验；增加回归测试 |
 | 接口与模型输出 | 多任务方案调整失败 | 16 项方案超过旧接口 12 项调整上限 | 调整容量；完善 Schema 校验与错误提示 |
-| 智能体规划 | 任务拆分与时间可行性 | 优先将时间作为任务推荐要素，导致冗余任务偏多 | 将时间设为限制项，优先按任务和用户需求推荐 |
+| 智能体规划 | 任务拆分与时间可行性 | 候选任务需核对材料、依赖与时间预算 | 增加一次语义审查、试排及必要的范围修订 |
 
 </div>
 
@@ -576,22 +521,6 @@ SQLAlchemy 访问 PostgreSQL；候选内容经校验和用户确认后应用。
 连线表示模块关联，不表示调用时序。
 图中为逻辑分层，不代表每层独立部署。
 -->
----
-layout: default
----
-
-# Agent Technical Design
-
-03 · 智能体技术设计
-
-<div class="mt-10 rounded-xl bg-purple-50 p-8">
-<div class="text-2xl font-bold mb-6">本部分目录</div>
-<div class="text-xl leading-loose">
-3.1 任务编排与工具调用<br>
-3.2 记忆、护栏与知识协作<br>
-3.3 模型配置与联调验证
-</div>
-</div>
 
 
 ---
@@ -885,65 +814,6 @@ layout: default
 视觉模型字段为空，界面提示沿用文本模型；实际支持情况待验证。
 -->
 
----
-layout: default
----
-
-# 3.3 Model Validation Results
-
-DeepSeek 联调记录：已验证内容与适用边界
-
-<div class="mt-6 text-base">
-
-| 测试场景 | 仓库记录的结果 | 验证范围 |
-| --- | --- | --- |
-| 文字日程 | 生成 1 条候选，通过时间与字段校验 | 基础任务解析 |
-| 能力证据 | 生成 1 条候选，通过维度、来源与依据校验 | 不据此直接推断能力水平 |
-| 方案推荐 | 生成 7 项候选，实际调用画像与搜索工具 | 总时长符合样例时间预算 |
-| 视觉课表 | 提取星期、时间、地点与教学周 | 程序生成的英文合成图片 |
-
-</div>
-
-<div class="grid grid-cols-2 gap-6 mt-6">
-
-<div class="rounded-xl bg-blue-50 p-4">
-<div class="text-xl font-bold mb-2">结果依据</div>
-<div class="text-base leading-relaxed">
-仓库记录日期为 2026-10-29，模型为 deepseek-flash；属于历史联调结果。
-</div>
-</div>
-
-<div class="rounded-xl bg-orange-50 p-4">
-<div class="text-xl font-bold mb-2">尚未覆盖</div>
-<div class="text-base leading-relaxed">
-复杂中文课表、模糊截图、大规模并发，以及相同条件下的多模型对比。
-</div>
-</div>
-
-</div>
-
-<!--
-来源：docs/software/MODEL_VALIDATION.md。
-本页转述仓库历史记录，不代表本次重新运行测试。
-该文档另有后续搜索成功更新，不能将首次未配置搜索当作当前状态。
-老师要求的多模型实际效果比较尚未完成，本页不能替代对比实验。
--->
----
-layout: default
----
-
-# Data & Interaction Design
-
-04 · 数据与交互设计
-
-<div class="mt-10 rounded-xl bg-orange-50 p-8">
-<div class="text-2xl font-bold mb-6">本部分目录</div>
-<div class="text-xl leading-loose">
-4.1 数据库结构<br>
-4.2 核心业务接口<br>
-4.3 前端设计
-</div>
-</div>
 
 ---
 layout: default
@@ -1089,22 +959,6 @@ Vite 构建前端资源；当前由 React 外层与工作台脚本共同运行�
 依据：README.md、code/frontend/package.json 及 src 目录结构。
 后续在功能演示中展示实际界面。
 -->
----
-layout: default
----
-
-# Quality & Code Statistics
-
-05 · 质量与代码统计
-
-<div class="mt-10 rounded-xl bg-blue-50 p-8">
-<div class="text-2xl font-bold mb-6">本部分目录</div>
-<div class="text-xl leading-loose">
-5.1 质量控制与检查证据<br>
-5.2 Python 代码质量<br>
-5.3 代码规模与 AI 辅助说明
-</div>
-</div>
 
 ---
 layout: default
@@ -1201,123 +1055,53 @@ task-description.js 格式未通过；测试与构建被跳过。
 本页不替代 Python PEP8、Pylint 或复杂度检查。
 -->
 
----
-layout: default
----
-
-# 5.2 Python Code Quality
-
-Python 代码规范、语义分析与复杂度检查
-
-<div class="grid grid-cols-3 gap-5 mt-8">
-
-<div class="rounded-xl bg-blue-50 p-5">
-<div class="text-xl font-bold mb-3">PEP8 规范</div>
-<div class="text-lg leading-relaxed">
-检查缩进、空格、行长与命名等规范。
-</div>
-<div class="mt-5 text-base text-gray-500">
-待补充：检查工具与结果截图。
-</div>
-</div>
-
-<div class="rounded-xl bg-teal-50 p-5">
-<div class="text-xl font-bold mb-3">Pylint 分析</div>
-<div class="text-lg leading-relaxed">
-检查未定义变量、导入问题及其他潜在错误。
-</div>
-<div class="mt-5 text-base text-gray-500">
-待补充：分析结果与问题处理状态。
-</div>
-</div>
-
-<div class="rounded-xl bg-orange-50 p-5">
-<div class="text-xl font-bold mb-3">代码复杂度</div>
-<div class="text-lg leading-relaxed">
-识别分支较多、需要重点审查的函数。
-</div>
-<div class="mt-5 text-base text-gray-500">
-待补充：复杂度报告与代表性函数。
-</div>
-</div>
-
-</div>
-
-<!--
-对应老师要求：3.6.2 Python 质量工具使用。
-本页为待完成检查清单，不代表已经执行或通过。
-获得实际报告后替换占位内容，必要时拆成独立截图页。
--->
 
 
 ---
 layout: default
 ---
 
-# 5.3 Code Statistics
+# 5.2 Code Statistics
 
-代码规模与 AI 辅助开发说明
+代码规模与统计结果
 
-<div class="grid grid-cols-2 gap-6 mt-6">
+<div class="grid grid-cols-[2fr_3fr] gap-6 mt-5">
 
 <div class="rounded-xl bg-blue-50 p-5">
 <div class="text-xl font-bold mb-3">模块与代码规模</div>
-<div class="text-lg leading-relaxed">
 
-- 前端：页面、业务交互、组件与样式
-- 后端：接口、服务、数据访问与模型
-- 智能体：工作流、工具、提示词与 Skill
+<div class="text-base leading-relaxed">
+
+- 前端：页面、交互、组件与样式
+- 后端：接口、服务与数据访问
+- 智能体：工作流、工具与 Skill
 - 测试：单元测试与集成测试
 
 </div>
-<div class="mt-4 text-base text-gray-500">
-待补充：按语言统计的文件数、代码行数及工具截图。
+
+<div class="mt-5 text-lg font-bold">
+253 个文件 · 30,425 行代码
+</div>
+
+<div class="mt-3 text-sm text-gray-600">
+统计工具：cloc 2.06<br>
+代码行数不含空行与注释。
 </div>
 </div>
 
-<div class="rounded-xl bg-teal-50 p-5">
-<div class="text-xl font-bold mb-3">AI 辅助与团队工作</div>
-<div class="text-lg leading-relaxed">
-
-- AI 辅助生成或修改代码的范围
-- 团队自主编写、审查与调试的范围
-- AI 输出的验证与修改过程
-
-</div>
-<div class="mt-4 text-base text-gray-500">
-待五位成员核对后补充比例、估算依据与代表性案例。
-</div>
+<div class="flex items-center justify-center">
+<img
+  src="/images/code-statistics.png"
+  alt="GitHub Actions 中的 cloc 代码统计结果"
+  class="w-full h-80 object-contain"
+/>
 </div>
 
 </div>
 
-<div class="mt-5 rounded-xl bg-orange-50 p-4 text-base">
-统计范围：项目自有源码与测试；排除虚拟环境、第三方依赖、构建产物和自动生成文件。
+<div class="mt-4 rounded-xl bg-orange-50 p-3 text-sm">
+统计范围：code 与 tests 中指定扩展名的文件；排除依赖、虚拟环境、构建目录及压缩 JS/CSS。具体规则见截图命令。
 </div>
-
-<!--
-对应老师要求：3.7 代码统计与 AI Vibe coding / 团队编写比例。
-待补充实际统计截图、统计日期和口径。
-不能根据提交次数推断 AI 使用比例。
-AI 辅助比例如为团队估算，应明确说明估算方法，不作为精确测量结果。
--->
----
-layout: default
----
-
-# Demo & Discussion
-
-06 · 演示与交流
-
-<div class="mt-10 rounded-xl bg-teal-50 p-8">
-<div class="text-2xl font-bold mb-6">本部分目录</div>
-<div class="text-xl leading-loose">
-6.1 功能演示<br>
-6.2 参考文献与开源来源<br>
-6.3 总结与问答
-</div>
-</div>
-
 ---
 layout: default
 ---
@@ -1335,10 +1119,20 @@ layout: default
 | 1:00–1:30 | 核对并采纳部分任务 | 用户确认后进入正式计划 |
 | 1:30–2:00 | 展示任务记录与成长报告 | 已接受证据及其来源 |
 
+| 1:30–2:00 | 展示任务记录与成长报告 | 已接受证据及其来源 |
+
 </div>
 
 <div class="mt-6 rounded-xl bg-blue-50 p-5 text-xl">
-演示入口：http://localhost:8000
+演示入口：
+<a
+  href="http://139.224.33.252:8000/"
+  target="_blank"
+  rel="noopener noreferrer"
+  class="text-blue-600 underline"
+>
+打开 StudyPilot 在线演示 ↗
+</a>
 </div>
 
 <!--
